@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#04060b">
-<meta name="description" content="光点里的百年——从一叶红船到万家灯火，AI 粒子短片">
-<!-- AI 生成内容标识 -->
+<meta name="description" content="光点里的百年——一条光绳，从一叶红船到万家灯火">
 <meta name="ai-generated" content="true">
 <meta name="ai-model" content="DeepSeek">
 <meta name="ai-content-declaration" content="AIGC;AI-assisted;model=DeepSeek">
-<title>光点里的百年</title>
+<title>光点里的百年 · 绳</title>
 <style>
   :root{ --ink:#04060b; --white:#f4f7ff; --gold:#ffd79a; --dim:rgba(232,240,255,.5); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -17,26 +16,24 @@
     font-family:"Songti SC","STSong","SimSun",Georgia,serif;overflow:hidden;-webkit-font-smoothing:antialiased}
   #cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 
-  #intro{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;text-align:center;pointer-events:none;transition:opacity 1.2s ease}
-  #intro h1{font-size:clamp(24px,7vw,46px);letter-spacing:.24em;margin:0 0 16px;font-weight:400;
-    text-indent:.24em;text-shadow:0 0 36px rgba(255,215,160,.35)}
-  #intro p{font-size:clamp(11px,3.2vw,14px);letter-spacing:.44em;color:var(--dim);margin:0;text-indent:.44em}
-  #intro.gone{opacity:0}
-
-  #sub{position:fixed;left:0;right:0;bottom:15vh;z-index:3;text-align:center;padding:0 22px;
-    pointer-events:none;transition:opacity .6s ease}
-  #sub .year{font-size:clamp(32px,10.5vw,60px);letter-spacing:.06em;line-height:1;margin:0 0 14px;
+  #sub{position:fixed;left:0;right:0;bottom:13vh;z-index:3;text-align:center;padding:0 22px;
+    pointer-events:none;transition:opacity .5s ease}
+  #sub .year{font-size:clamp(30px,9.6vw,56px);letter-spacing:.06em;line-height:1;margin:0 0 12px;
     color:var(--gold);text-shadow:0 0 34px rgba(255,196,120,.42);font-variant-numeric:tabular-nums}
-  #sub .line{font-size:clamp(17px,4.7vw,26px);letter-spacing:.1em;margin:0 0 10px;line-height:1.6;
+  #sub .line{font-size:clamp(16px,4.5vw,25px);letter-spacing:.1em;margin:0 0 9px;line-height:1.6;
     text-shadow:0 0 26px rgba(190,220,255,.3)}
-  #sub .note{font-size:clamp(11px,3vw,13px);letter-spacing:.2em;color:var(--dim);margin:0;line-height:1.7}
+  #sub .note{font-size:clamp(10.5px,2.9vw,12.5px);letter-spacing:.2em;color:var(--dim);margin:0;line-height:1.7}
+
+  #hint{position:fixed;left:0;right:0;bottom:5.4vh;z-index:3;text-align:center;
+    font:11px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.3em;
+    color:rgba(210,228,250,.42);transition:opacity .8s}
+  #hint.gone{opacity:0}
 
   #bar{position:fixed;left:0;right:0;top:0;height:2px;z-index:5;background:rgba(255,255,255,.06)}
   #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(255,215,160,.5),var(--gold));
-    box-shadow:0 0 12px rgba(255,205,140,.7);transition:width .3s linear}
+    box-shadow:0 0 12px rgba(255,205,140,.7)}
 
-  #ctrl{position:fixed;right:14px;bottom:3.6vh;z-index:5;display:flex;gap:8px;
+  #ctrl{position:fixed;right:14px;bottom:3.4vh;z-index:5;display:flex;gap:8px;
     font:11px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.14em}
   #ctrl span{cursor:pointer;color:rgba(220,232,250,.55);padding:7px 11px;border-radius:999px;
     border:1px solid rgba(200,220,245,.16);backdrop-filter:blur(4px)}
@@ -47,24 +44,17 @@
   #aigc b{font-weight:400;color:rgba(210,230,255,.54)}
 
   #final{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;text-align:center;padding:0 26px;opacity:0;pointer-events:none;transition:opacity 1.6s ease}
+    justify-content:center;text-align:center;padding:0 26px;opacity:0;pointer-events:none;transition:opacity 1.4s ease}
   #final.show{opacity:1}
   #final h2{font-size:clamp(21px,5.6vw,32px);font-weight:400;letter-spacing:.18em;line-height:2;margin:0 0 22px;
     text-shadow:0 0 34px rgba(190,220,255,.42)}
   #final .who{font-size:clamp(11px,3.1vw,13px);letter-spacing:.3em;color:rgba(214,230,252,.5);margin:0}
   #final .date{font-size:11px;letter-spacing:.26em;color:rgba(180,200,225,.26);margin-top:10px}
-
-  @media (prefers-reduced-motion:reduce){ #intro,#sub,#final{transition:opacity .4s} }
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="bar"><i id="bar-fill"></i></div>
-
-<div id="intro">
-  <h1>光点里的百年</h1>
-  <p>从一叶红船到万家灯火</p>
-</div>
 
 <div id="sub">
   <p class="year" id="s-year">1921</p>
@@ -72,10 +62,11 @@
   <p class="note" id="s-note">中国共产党第一次全国代表大会</p>
 </div>
 
+<div id="hint">向下滑动，或按住拖动，沿线前行</div>
+
 <div id="ctrl">
   <span id="btn-pause">暂停</span>
-  <span id="btn-next">下一段</span>
-  <span id="btn-replay">重播</span>
+  <span id="btn-replay">从头</span>
 </div>
 
 <div id="final">
@@ -96,35 +87,34 @@
   var t0 = performance.now();
 
   var STAGES = [
-    ["1921", "一叶红船，从南湖启航", "中国共产党第一次全国代表大会", "boat"],
-    ["1922", "第一次把信仰写进纲领", "中共二大，提出反帝反封建的民主革命纲领", "book"],
-    ["1927", "枪声划破长夜", "南昌起义，人民军队诞生", "rifle"],
-    ["1928", "星星之火，可以燎原", "井冈山革命根据地", "mountain"],
-    ["1934", "两万五千里，走出自己的路", "红军长征", "route"],
-    ["1935", "在最危急的关头，把方向校准", "遵义会议", "table"],
-    ["1937", "把血肉筑成新的长城", "全民族抗战", "wall"],
-    ["1945", "山河光复，万家团圆", "抗日战争胜利", "vshape"],
-    ["1949", "天安门城楼上的宣告", "中华人民共和国成立", "gate"],
-    ["1953", "把工业的骨架立起来", "第一个五年计划", "factory"],
-    ["1964", "戈壁深处，一声巨响", "第一颗原子弹爆炸成功", "mushroom"],
-    ["1971", "世界的大厅里，有了中国的声音", "恢复联合国合法席位", "globe"],
-    ["1978", "春天的故事", "改革开放", "city"],
-    ["1997", "回家了", "香港回归祖国", "crane"],
-    ["2001", "走向更大的市场", "加入世界贸易组织", "globeplus"],
-    ["2008", "同一个世界，同一个梦想", "北京奥运会", "rings"],
-    ["2012", "新时代，新征程", "党的十八大以来", "star"],
-    ["2013", "连着远方", "共建“一带一路”倡议", "route2"],
-    ["2018", "一桥连三地", "港珠澳大桥通车", "bridge"],
-    ["2020", "小康路上，一个都不能少", "脱贫攻坚战取得全面胜利", "house"],
-    ["2020", "白衣为甲，逆行出征", "抗击新冠疫情", "cross"],
-    ["2021", "百年恰是风华正茂", "中国共产党成立一百周年", "hundred"],
-    ["2022", "擘画新程", "党的二十大", "colonnade"],
-    ["2022", "天宫巡天", "中国空间站建成", "station"],
-    ["2024", "向新而行", "发展新质生产力", "chip"],
-    ["2026", "十五五开局，白衣执甲", "从历史走进病房", "steth"],
+    ["1921","一叶红船，从南湖启航","中国共产党第一次全国代表大会","boat"],
+    ["1922","第一次把信仰写进纲领","中共二大，提出反帝反封建的民主革命纲领","book"],
+    ["1927","枪声划破长夜","南昌起义，人民军队诞生","rifle"],
+    ["1928","星星之火，可以燎原","井冈山革命根据地","mountain"],
+    ["1934","两万五千里，走出自己的路","红军长征","route"],
+    ["1935","在最危急的关头，把方向校准","遵义会议","table"],
+    ["1937","把血肉筑成新的长城","全民族抗战","wall"],
+    ["1945","山河光复，万家团圆","抗日战争胜利","vshape"],
+    ["1949","天安门城楼上的宣告","中华人民共和国成立","gate"],
+    ["1953","把工业的骨架立起来","第一个五年计划","factory"],
+    ["1964","戈壁深处，一声巨响","第一颗原子弹爆炸成功","mushroom"],
+    ["1971","世界的大厅里，有了中国的声音","恢复联合国合法席位","globe"],
+    ["1978","春天的故事","改革开放","city"],
+    ["1997","回家了","香港回归祖国","crane"],
+    ["2001","走向更大的市场","加入世界贸易组织","globeplus"],
+    ["2008","同一个世界，同一个梦想","北京奥运会","rings"],
+    ["2012","新时代，新征程","党的十八大以来","star"],
+    ["2013","连着远方","共建“一带一路”倡议","route2"],
+    ["2018","一桥连三地","港珠澳大桥通车","bridge"],
+    ["2020","小康路上，一个都不能少","脱贫攻坚战取得全面胜利","house"],
+    ["2020","白衣为甲，逆行出征","抗击新冠疫情","cross"],
+    ["2021","百年恰是风华正茂","中国共产党成立一百周年","hundred"],
+    ["2022","擘画新程","党的二十大","colonnade"],
+    ["2022","天宫巡天","中国空间站建成","station"],
+    ["2024","向新而行","发展新质生产力","chip"],
+    ["2026","十五五开局，白衣执甲","从历史走进病房","steth"],
   ];
 
-  /* ---------------- 轮廓 DSL ---------------- */
   function build(fn) {
     var pts = [];
     var api = {
@@ -389,68 +379,85 @@
     return pts;
   })();
 
-  /* ---------------- 粒子 ---------------- */
+
+
+  /* ---------------- 光绳 ---------------- */
   var N = 0;
   var parts = [];
-  var center = { x: 0, y: 0, scale: 1 };
-  var stage = -1, stageStart = 0, playing = true, finished = false;
   var dust = [];
-  var STAGE_MS = 5200;
-  var sprite = null; // legacy
-
+  var L = 1;              // 绳子的世界长度
+  var camX = 0;           // 镜头在绳上的位置（世界坐标）
+  var targetCam = 0;
+  var speed = 0;          // px/s
+  var autoSpeed = 17;     // 自动前进速度
+  var paused = false;
+  var finished = false;
+  var lastStage = -1;
   var spriteCool = null, spriteWarm = null;
+
+  var M = STAGES.length;
+  var SUB_MS = 0;
+
   function mkSprite(rgb) {
-    var d = 64;
-    var c = document.createElement('canvas');
+    var d = 64, c = document.createElement('canvas');
     c.width = c.height = d;
     var g = c.getContext('2d');
     var gr = g.createRadialGradient(d/2, d/2, 0, d/2, d/2, d/2);
     gr.addColorStop(0, 'rgba(' + rgb + ',1)');
-    gr.addColorStop(0.32, 'rgba(' + rgb + ',0.55)');
+    gr.addColorStop(0.30, 'rgba(' + rgb + ',0.55)');
     gr.addColorStop(1, 'rgba(' + rgb + ',0)');
     g.fillStyle = gr;
     g.beginPath(); g.arc(d/2, d/2, d/2, 0, 6.283); g.fill();
     return c;
   }
-  function makeSprite() {
-    spriteCool = mkSprite('226,240,255');
-    spriteWarm = mkSprite('255,208,148');
+
+  // 绳子的世界坐标：一条缓慢起伏的长线
+  function ropeY(x) {
+    var u = x / L;
+    return H * 0.42 + Math.sin(u * 26 * 1.15 + 0.5) * H * 0.10 + Math.sin(u * 9.3 + 1.7) * H * 0.035;
   }
+
+  function stageU(i) { return (i + 0.55) / M; }
 
   function layout() {
-    center.x = W / 2;
-    center.y = H * (W < 520 ? 0.38 : 0.40);
-    center.scale = Math.min(W * (W < 520 ? 0.82 : 0.60), H * 0.58);
-
-    N = W < 520 ? 3000 : 4600;
+    L = Math.max(W * 1.6, W * 0.95 * M);
+    N = W < 520 ? 5200 : 7200;
     parts.length = 0;
-    var base = SH.boat;
+
+    // 绳身：每个点带股线偏移，像三股绞合的绳
     for (var i = 0; i < N; i++) {
-      var p = base[i % base.length];
+      var u = Math.random();
+      var strand = i % 3;
+      var knot = -1;
+      // 约 18% 的点属于某个节点的"结"，会在靠近时鼓成形
+      if (Math.random() < 0.18) {
+        knot = (Math.random() * M) | 0;
+      }
       parts.push({
-        x: Math.random() * W, y: Math.random() * H,
-        tx: center.x + p[0] * center.scale, ty: center.y + p[1] * center.scale,
-        vx: 0, vy: 0,
-        s: 0.50 + Math.random() * 1.35,
-        a: 0.30 + Math.random() * 0.50,
+        u: u,
+        strand: strand,
+        knot: knot,
+        braid: 7 + Math.random() * 11,
         ph: Math.random() * 6.283,
-        k: 0.035 + Math.random() * 0.03,
-        warm: Math.random() < 0.18,
-        trail: 0.80 + Math.random() * 0.12
+        s: 0.5 + Math.random() * 1.2,
+        a: 0.28 + Math.random() * 0.5,
+        warm: Math.random() < 0.3,
+        x: 0, y: 0
       });
     }
-  }
 
-  function retarget(name) {
-    var sh = SH[name] || SH.star;
-    for (var i = 0; i < parts.length; i++) {
-      var p = sh[i % sh.length];
-      var q = parts[i];
-      q.tx = center.x + p[0] * center.scale + (Math.random() - 0.5) * center.scale * 0.016;
-      q.ty = center.y + p[1] * center.scale + (Math.random() - 0.5) * center.scale * 0.016;
-      q.warm = name === 'star' || name === 'hundred' || name === 'scatter' || name === 'cross'
-        ? (Math.random() < 0.42) : (Math.random() < 0.22);
+    dust.length = 0;
+    for (var d = 0; d < 380; d++) {
+      dust.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vy: -2 - Math.random() * 7, vx: (Math.random() - 0.5) * 5,
+        s: 0.4 + Math.random() * 0.8, a: 0.05 + Math.random() * 0.16,
+        ph: Math.random() * 6.283
+      });
     }
+
+    camX = Math.min(camX, L - W);
+    targetCam = camX;
   }
 
   function resize() {
@@ -461,133 +468,173 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = '#04060b'; ctx.fillRect(0, 0, W, H);
     layout();
-    dust.length = 0;
-    for (var d = 0; d < 420; d++) {
-      dust.push({
-        x: Math.random() * W, y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 6, vy: -3 - Math.random() * 10,
-        s: 0.35 + Math.random() * 0.9,
-        a: 0.06 + Math.random() * 0.18,
-        ph: Math.random() * 6.283
-      });
-    }
-    if (stage >= 0 && stage < STAGES.length) retarget(STAGES[stage][3]);
   }
 
   /* ---------------- UI ---------------- */
-  var sub = document.getElementById('sub');
   var sYear = document.getElementById('s-year');
   var sLine = document.getElementById('s-line');
   var sNote = document.getElementById('s-note');
-  var intro = document.getElementById('intro');
-  var finalEl = document.getElementById('final');
+  var sub = document.getElementById('sub');
   var barFill = document.getElementById('bar-fill');
+  var hint = document.getElementById('hint');
+  var finalEl = document.getElementById('final');
 
-  function setStage(i) {
-    if (i === stage) return;
-    stage = i;
-    stageStart = performance.now();
-    var st = STAGES[i];
-    retarget(st[3]);
-    sYear.textContent = st[0];
-    sLine.textContent = st[1];
-    sNote.textContent = st[2];
-    sub.style.opacity = '1';
-    barFill.style.width = ((i + 1) / STAGES.length * 100) + '%';
+  function updateSub() {
+    var camU = camX / L;
+    var i = Math.round(camU * M - 0.55);
+    if (i < 0) i = 0;
+    if (i > M - 1) i = M - 1;
+    if (i !== lastStage) {
+      lastStage = i;
+      var st = STAGES[i];
+      sYear.textContent = st[0];
+      sLine.textContent = st[1];
+      sNote.textContent = st[2];
+      sub.style.opacity = '1';
+    }
+    barFill.style.width = (camU * 100).toFixed(2) + '%';
   }
 
-  function showFinal() {
-    if (finished) return;
-    finished = true;
-    sub.style.opacity = '0';
-    retarget('scatter');
-    finalEl.classList.add('show');
-    barFill.style.width = '100%';
-  }
+  /* ---------------- 输入 ---------------- */
+  function clampCam(v) { return Math.max(0, Math.min(L - W, v)); }
+  window.__cam = function (frac) { targetCam = clampCam(frac * L); camX = targetCam; };
 
-  document.getElementById('btn-pause').addEventListener('click', function () {
-    playing = !playing;
-    this.textContent = playing ? '暂停' : '继续';
-    if (playing) stageStart = performance.now();
-  });
-  document.getElementById('btn-next').addEventListener('click', function () {
-    if (finished) { location.reload(); return; }
-    if (stage + 1 < STAGES.length) setStage(stage + 1); else showFinal();
-  });
-  document.getElementById('btn-replay').addEventListener('click', function () {
-    location.reload();
-  });
+  window.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    targetCam = clampCam(targetCam + e.deltaY * 1.1);
+    hint.classList.add('gone');
+  }, { passive: false });
+
+  var dragging = false, lastX = 0, lastY = 0, moved = 0;
   window.addEventListener('pointerdown', function (e) {
     if (e.target.closest('#ctrl')) return;
-    if (finished) { location.reload(); return; }
-    if (stage + 1 < STAGES.length) setStage(stage + 1); else showFinal();
-  }, { passive: true });
+    dragging = true; moved = 0;
+    lastX = e.clientX; lastY = e.clientY;
+    hint.classList.add('gone');
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    targetCam = clampCam(targetCam - (dx + dy) * 1.6);
+    moved += Math.abs(dx) + Math.abs(dy);
+  });
+  window.addEventListener('pointerup', function () {
+    dragging = false;
+  });
+
+  document.getElementById('btn-pause').addEventListener('click', function () {
+    paused = !paused;
+    this.textContent = paused ? '继续' : '暂停';
+  });
+  document.getElementById('btn-replay').addEventListener('click', function () {
+    targetCam = 0; finished = false;
+    finalEl.classList.remove('show');
+  });
 
   /* ---------------- 渲染 ---------------- */
-  var globalT = 0;
+  var lastT = 0;
 
   function frame(now) {
-    var dt = Math.min(0.05, (now - globalT) / 1000) || 0.016;
-    globalT = now;
+    var dt = Math.min(0.05, (now - lastT) / 1000) || 0.016;
+    lastT = now;
     var t = (now - t0) / 1000;
 
-    if (playing && !finished && stage >= 0 && now - stageStart > STAGE_MS) {
-      if (stage + 1 < STAGES.length) setStage(stage + 1);
-      else showFinal();
+    // 镜头：自动前进 + 拖拽目标
+    if (!paused && !finished && !dragging) targetCam = clampCam(targetCam + autoSpeed * dt);
+    camX += (targetCam - camX) * 0.12;
+
+    // 结束
+    if (!finished && camX > L - W - 2) {
+      finished = true;
+      finalEl.classList.add('show');
+      sub.style.opacity = '0';
     }
 
-    // 拖尾：不清屏，用半透明底色覆盖
+    // 拖尾
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = 'rgba(4,6,11,0.115)';
+    ctx.fillStyle = 'rgba(4,6,11,0.14)';
     ctx.fillRect(0, 0, W, H);
 
-
-
-    // 氛围尘埃
-    for (var d2 = 0; d2 < dust.length; d2++) {
-      var du = dust[d2];
-      du.x += du.vx * dt; du.y += du.vy * dt;
-      if (du.y < -10) { du.y = H + 10; du.x = Math.random() * W; }
-      if (du.x < -10) du.x = W + 10; if (du.x > W + 10) du.x = -10;
-      ctx.globalAlpha = du.a * (0.6 + 0.4 * Math.sin(t * 1.3 + du.ph));
-      ctx.drawImage(spriteCool, du.x, du.y, du.s * 2.4, du.s * 2.4);
+    // 尘埃
+    ctx.globalCompositeOperation = 'lighter';
+    for (var k = 0; k < dust.length; k++) {
+      var du = dust[k];
+      du.y += du.vy * dt; du.x += du.vx * dt;
+      if (du.y < -12) { du.y = H + 12; du.x = Math.random() * W; }
+      if (du.x < -12) du.x = W + 12; if (du.x > W + 12) du.x = -12;
+      ctx.globalAlpha = du.a * (0.6 + 0.4 * Math.sin(t * 1.2 + du.ph));
+      ctx.drawImage(spriteCool, du.x, du.y, du.s * 2.6, du.s * 2.6);
     }
 
-    var mid = W / 2, midY = center.y;
+    // 绳的连续主线（让光点读起来是一根绳）
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.beginPath();
+    for (var px = -20; px <= W + 20; px += 14) {
+      var yy = ropeY(camX + px);
+      if (px <= -20) ctx.moveTo(px, yy); else ctx.lineTo(px, yy);
+    }
+    ctx.strokeStyle = 'rgba(150,190,245,' + (0.11 * (1 - bloomN * 0.95)).toFixed(3) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // 当前镜头正对哪个节点 → 整体鼓成形状
+    var camU = camX / L;
+    var ni = Math.round(camU * M - 0.55);
+    if (ni < 0) ni = 0;
+    if (ni > M - 1) ni = M - 1;
+    var suN = stageU(ni);
+    var distN = (camU - suN) * M;
+    var bloomN = Math.max(0, 1 - Math.abs(distN) / 0.46);
+    bloomN = bloomN * bloomN * (3 - 2 * bloomN);
+    var shN = SH[STAGES[ni][3]] || SH.star;
+    var scaleN = Math.min(W * 0.64, H * 0.46);
+
+    // 光绳本体
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i];
 
-      // 目标 + 流场（切向），让过渡像"流"而不是"弹"
-      var dx = p.tx - p.x, dy = p.ty - p.y;
-      var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-      var ax = dx * p.k, ay = dy * p.k;
+      // 绳上位置（世界坐标）
+      var wx = p.u * L;
+      var wy = ropeY(wx);
 
-      var ang = Math.atan2(p.y - midY, p.x - mid);
-      var swirl = Math.min(1, dist / 180) * 0.34;
-      ax += -Math.sin(ang) * swirl;
-      ay += Math.cos(ang) * swirl;
+      // 三股绞合 + 微颤
+      var braidAngle = p.u * L * 0.035 + p.strand * 2.094;
+      var braidR = p.braid * (1 - bloomN * 0.88);
+      wx += Math.cos(braidAngle) * braidR;
+      wy += Math.sin(braidAngle) * braidR + Math.sin(t * 1.4 + p.ph) * 1.1;
 
-      p.vx = (p.vx + ax) * p.trail;
-      p.vy = (p.vy + ay) * p.trail;
-      p.x += p.vx;
-      p.y += p.vy;
+      // 屏幕坐标
+      var sx = wx - camX, sy = wy;
 
-      var tw = 0.6 + 0.4 * Math.sin(t * 1.6 + p.ph);
-      var alpha = p.a * tw;
-      var size = p.s * (2.9 + Math.random() * 0.45);
+      // 整体鼓成当前节点的形状
+      if (bloomN > 0.001) {
+        var sp2 = shN[i % shN.length];
+        var cy2 = Math.max(H * 0.30, Math.min(H * 0.46, ropeY(suN * L)));
+        var tx2 = W * 0.5 + sp2[0] * scaleN;
+        var ty2 = cy2 + sp2[1] * scaleN;
+        sx = sx + (tx2 - sx) * bloomN;
+        sy = sy + (ty2 - sy) * bloomN;
+      }
+
+      // 视野外剔除
+      if (sx < -60 || sx > W + 60) continue;
+
+      var fadeEdge = Math.min(1, (sx + 60) / 160) * Math.min(1, (W + 60 - sx) / 160);
+      var alpha = p.a * (0.55 + 0.45 * Math.sin(t * 1.5 + p.ph)) * fadeEdge;
+      var size = p.s * (2.4 + Math.random() * 0.6);
 
       var img = p.warm ? spriteWarm : spriteCool;
-      if ((i & 3) === 0) {
-        ctx.globalAlpha = Math.max(0, Math.min(0.4, alpha * 0.16));
-        var hs = size * 3.1;
-        ctx.drawImage(img, p.x - hs / 2, p.y - hs / 2, hs, hs);
+      if ((i & 7) === 0) {
+        ctx.globalAlpha = Math.max(0, alpha * 0.14);
+        var hs = size * 3.4;
+        ctx.drawImage(img, sx - hs / 2, sy - hs / 2, hs, hs);
       }
-      ctx.globalAlpha = Math.max(0, Math.min(0.95, alpha));
-      ctx.drawImage(img, p.x - size / 2, p.y - size / 2, size, size);
+      ctx.globalAlpha = Math.max(0, Math.min(0.9, alpha));
+      ctx.drawImage(img, sx - size / 2, sy - size / 2, size, size);
     }
 
-
-
+    updateSub();
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     requestAnimationFrame(frame);
@@ -596,14 +643,10 @@
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function () { setTimeout(resize, 200); });
 
-  makeSprite();
+  spriteCool = mkSprite('226,240,255');
+  spriteWarm = mkSprite('255,208,148');
   resize();
-  requestAnimationFrame(function (n) { globalT = n; frame(n); });
-
-  setTimeout(function () {
-    intro.classList.add('gone');
-    setTimeout(function () { if (stage < 0) setStage(0); }, 500);
-  }, 2800);
+  requestAnimationFrame(function (n) { lastT = n; frame(n); });
 })();
 </script>
 </body>
