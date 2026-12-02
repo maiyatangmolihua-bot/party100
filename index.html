@@ -1910,7 +1910,7 @@
         st.vy = (st.vy + (gy - st.y) * 0.06) * 0.84;
         st.x += st.vx; st.y += st.vy;
         var tw = 0.45 + 0.55 * Math.sin(t * 3.6 + st.ph);
-        ctx.globalAlpha = Math.max(0, Math.min(0.85, tw * 0.62 * k));
+        ctx.globalAlpha = Math.max(0, Math.min(0.55, tw * 0.34 * k));
         ctx.fillStyle = st.big ? '#ffffff' : '#ffe0a8';
         ctx.fillRect(st.x, st.y, st.s, st.s);
       }
@@ -2050,6 +2050,150 @@
         ctx.fillText(it.t, x, it.y + 20);
       }
       ctx.globalCompositeOperation = 'lighter';
+    }
+  };
+
+
+  // ===== 军装群像方阵 =====
+  var Crowd = {
+    rows: 5, perRow: 18,
+    draw: function (ctx, t, ni, k, pal) {
+      var yr = parseInt(String(STAGES[ni][0]), 10) || 1840;
+      var total = this.rows * this.perRow;
+      var prog = Math.max(0, Math.min(1, (yr - 1840) / (2026 - 1840)));
+      var active = Math.max(24, Math.floor(26 + prog * (total - 26)));
+      var groundY = H * 0.905;
+      var march = ((t * 16) % 52) - 26;
+      ctx.globalCompositeOperation = 'source-over';
+      for (var i = 0; i < active; i++) {
+        var row = i % this.rows;
+        var depth = row / (this.rows - 1);
+        var sc = 0.92 - depth * 0.46;
+        var y = groundY - depth * (H * 0.085);
+        var span = W * (0.56 + depth * 0.30);
+        var u = ((i * 0.618) % 1) - 0.5;
+        var x = W * 0.54 + u * span + march * (1 - depth * 0.5);
+        if (x < -40) x += W + 80;
+        if (x > W + 40) x -= W + 80;
+
+        var isArmy = (yr >= 1927 && yr <= 1955) ? ((i % 3) !== 0) : ((i % 2) === 0);
+        var isYouth = (yr >= 1915 && yr <= 1938) || yr >= 2008;
+        var al = (0.80 - depth * 0.42) * k;
+        if (al <= 0.02) continue;
+
+        var bob = Math.abs(Math.sin(t * 3.0 + i * 0.7)) * 1.6 * sc;
+        var py = y - bob;
+        var hr = 4.6 * sc, hy = py - 22 * sc;
+
+        // 头
+        ctx.globalAlpha = al;
+        ctx.fillStyle = 'rgba(10,16,28,0.9)';
+        ctx.beginPath(); ctx.arc(x, hy, hr, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = pal.main; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x, hy, hr, 0, 6.283); ctx.stroke();
+
+        // 军帽（帽檐 + 帽顶 + 红星）
+        if (isArmy) {
+          ctx.fillStyle = 'rgba(18,26,20,0.95)';
+          ctx.beginPath();
+          ctx.moveTo(x - hr * 1.4, hy - hr * 0.5);
+          ctx.lineTo(x + hr * 1.4, hy - hr * 0.5);
+          ctx.lineTo(x + hr * 0.85, hy - hr * 1.5);
+          ctx.lineTo(x - hr * 0.85, hy - hr * 1.5);
+          ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = Math.min(1, al + 0.15);
+          ctx.fillStyle = '#ff4d4d';
+          ctx.beginPath(); ctx.arc(x, hy - hr * 0.95, Math.max(1.2, 1.8 * sc), 0, 6.283); ctx.fill();
+        } else if (isYouth) {
+          ctx.globalAlpha = Math.min(1, al + 0.1);
+          ctx.fillStyle = '#ffe599';
+          ctx.beginPath(); ctx.arc(x + hr * 0.7, hy - hr * 0.8, Math.max(1.1, 1.6 * sc), 0, 6.283); ctx.fill();
+        }
+
+        // 躯干（肩线 + 微收腰，实心梯形，不是细棍）
+        var topY = hy + hr * 1.05, botY = py - 3 * sc;
+        var sw = 8.6 * sc, hw = 10.4 * sc;
+        ctx.globalAlpha = al;
+        ctx.fillStyle = isArmy ? 'rgba(34,58,44,0.88)' : 'rgba(20,32,56,0.88)';
+        ctx.beginPath();
+        ctx.moveTo(x - sw, topY);
+        ctx.lineTo(x + sw, topY);
+        ctx.lineTo(x + hw, botY);
+        ctx.lineTo(x - hw, botY);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = pal.main; ctx.lineWidth = 0.9; ctx.stroke();
+
+        // 武装带 / 斜挎带
+        if (isArmy) {
+          ctx.globalAlpha = Math.min(1, al + 0.1);
+          ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x - sw * 0.7, topY + sc);
+          ctx.lineTo(x + sw * 0.7, botY - sc);
+          ctx.stroke();
+        }
+        // 腿：两条短竖线（远看是身影，不像火柴）
+        ctx.globalAlpha = al * 0.9;
+        ctx.strokeStyle = 'rgba(10,16,28,0.9)'; ctx.lineWidth = Math.max(1.4, 2.2 * sc);
+        ctx.beginPath();
+        ctx.moveTo(x - hw * 0.4, botY); ctx.lineTo(x - hw * 0.45, botY + 12 * sc);
+        ctx.moveTo(x + hw * 0.4, botY); ctx.lineTo(x + hw * 0.45, botY + 12 * sc);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'lighter';
+    }
+  };
+
+  // ===== 四面八方时代微细节 =====
+  var Props = {
+    draw: function (ctx, t, ni, k, pal) {
+      var yr = parseInt(String(STAGES[ni][0]), 10) || 1840;
+      ctx.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < 56; i++) {
+        var side = i % 4;
+        var u = ((i * 0.37) % 1);
+        var drift = ((t * (0.03 + (i % 5) * 0.012) + i * 0.13) % 1);
+        var x, y;
+        if (side === 0) { x = ((u + drift * 0.3) % 1) * W; y = 40 + Math.sin(t * 1.4 + i) * 12; }
+        else if (side === 1) { x = ((u - drift * 0.3 + 1) % 1) * W; y = H * 0.90 + Math.cos(t * 1.2 + i) * 6; }
+        else if (side === 2) { x = 22 + Math.sin(t * 0.9 + i) * 8; y = H * 0.18 + ((u + drift * 0.4) % 1) * H * 0.56; }
+        else { x = W - 26 + Math.cos(t * 0.9 + i) * 8; y = H * 0.18 + ((u + drift * 0.4) % 1) * H * 0.56; }
+
+        var s = 4 + (i % 4) * 2;
+        ctx.globalAlpha = (0.10 + 0.10 * Math.abs(Math.sin(t * 1.8 + i))) * k;
+        ctx.strokeStyle = pal.main; ctx.fillStyle = pal.main; ctx.lineWidth = 1;
+        if (yr < 1921) {
+          ctx.strokeRect(x - s * 0.45, y - s * 0.32, s * 0.9, s * 0.64);
+        } else if (yr < 1950) {
+          ctx.beginPath(); ctx.arc(x, y, s * 0.26, 0, 6.283); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(x - s * 0.7, y + s * 0.4); ctx.lineTo(x + s * 0.7, y + s * 0.4); ctx.stroke();
+        } else if (yr < 1997) {
+          ctx.beginPath(); ctx.arc(x, y, s * 0.42, 0, 6.283); ctx.stroke();
+          ctx.fillRect(x - 1.2, y - s * 0.6, 2.4, s * 1.2);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(x, y - s * 0.5); ctx.lineTo(x + s * 0.4, y);
+          ctx.lineTo(x, y + s * 0.5); ctx.lineTo(x - s * 0.4, y);
+          ctx.closePath(); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'lighter';
+    }
+  };
+
+  // ===== 历史滚轮（胶片齿孔，随进度滚动） =====
+  var Reel = {
+    draw: function (ctx, k, pal) {
+      var y = H - 96, step = 30, off = -(progress * W * 0.7);
+      var start = ((off % step) + step) % step;
+      ctx.globalAlpha = 0.22 * k;
+      ctx.fillStyle = pal.main;
+      for (var x = start; x < W; x += step) ctx.fillRect(x, y, 12, 7);
+      ctx.globalAlpha = 0.10 * k;
+      ctx.fillRect(0, y + 12, W, 1);
+      ctx.globalAlpha = 1;
     }
   };
 
@@ -2266,7 +2410,11 @@
     // ==== 加料层 ====
     try {
       var pkk = 1 - finalFade;
-      StarReel.draw(ctx, t, ni, pkk);
+      if (!lowDensity) {
+        Crowd.draw(ctx, t, ni, pkk, PALETTE[ni] || PALETTE[0]);
+        Props.draw(ctx, t, ni, pkk, PALETTE[ni] || PALETTE[0]);
+      }
+      Reel.draw(ctx, pkk, PALETTE[ni] || PALETTE[0]);
       Beacons.draw(ctx, t, pkk, PALETTE[ni] || PALETTE[0]);
       Slices.draw(ctx, ni, t, pkk, PALETTE[ni] || PALETTE[0]);
       Wishes.draw(ctx, t);
