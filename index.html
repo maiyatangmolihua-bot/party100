@@ -20,7 +20,7 @@
     font-family:"Songti SC","STSong","SimSun",Georgia,serif;overflow:hidden;-webkit-font-smoothing:antialiased}
   #cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 
-  #sub{position:fixed;left:0;right:0;bottom:6vh;z-index:3;text-align:center;padding:0 22px;
+  #sub{position:fixed;left:0;right:0;bottom:15vh;z-index:3;text-align:center;padding:0 22px;
     pointer-events:none;transition:opacity .5s ease}
   #sub .year{font-size:clamp(26px,8vw,46px);letter-spacing:.06em;line-height:1;margin:0 0 10px;
     color:var(--gold);text-shadow:0 0 30px rgba(255,196,120,.4);font-variant-numeric:tabular-nums}
@@ -49,6 +49,30 @@
   #ctrl button{cursor:pointer;background:none;color:rgba(220,232,250,.55);padding:7px 11px;border-radius:999px;
     border:1px solid rgba(200,220,245,.16);backdrop-filter:blur(4px)}
   #ctrl button:active{color:#fff;border-color:rgba(255,215,160,.5)}
+
+
+  /* 底部时间轴 */
+  #tl{position:fixed;left:6%;right:6%;bottom:14px;z-index:6;font:11px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  #tl .track{position:relative;height:3px;border-radius:3px;background:rgba(255,255,255,.10);cursor:pointer}
+  #tl .fill{position:absolute;left:0;top:0;height:100%;border-radius:3px;
+    background:linear-gradient(90deg,rgba(255,120,80,.9),rgba(255,215,160,.95),rgba(140,220,255,.9));width:0}
+  #tl .chips{display:flex;gap:2px;flex-wrap:wrap;margin-top:8px;justify-content:space-between}
+  #tl .chip{background:none;border:0;color:rgba(220,232,250,.45);font:10.5px/1 inherit;letter-spacing:.04em;
+    padding:4px 3px;cursor:pointer;border-radius:4px}
+  #tl .chip:hover{color:#fff;background:rgba(255,255,255,.08)}
+  #tl .chip.on{color:#0b101b;background:#ffd79a;font-weight:700}
+
+  /* 弹窗 */
+  #modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;
+    background:rgba(0,0,0,.62);backdrop-filter:blur(5px)}
+  #modal.open{display:flex}
+  #modal .box{width:min(560px,100%);max-height:78vh;overflow:auto;padding:22px;border-radius:16px;
+    background:#0c1422;border:1px solid rgba(255,255,255,.14);font:13px/1.8 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  #modal h3{margin:0 0 10px;font-size:17px;color:#ffd79a;font-weight:600}
+  #modal h4{margin:14px 0 6px;font-size:13px;color:#cfe2ff;font-weight:600}
+  #modal p{margin:0 0 8px;color:rgba(226,238,255,.82)}
+  #modal .close{margin-top:14px;padding:8px 16px;border:0;border-radius:8px;background:#ffd79a;color:#0b101b;
+    font-weight:700;cursor:pointer}
 
   #aigc{position:fixed;left:14px;bottom:11px;z-index:5;font:11px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
     letter-spacing:.08em;color:rgba(200,220,245,.36);pointer-events:none;user-select:none}
@@ -85,7 +109,30 @@
 
 <div id="rail"></div>
 <div id="railyear">1921</div>
-<div id="ctrl"><button id="btn-pause" type="button" aria-label="暂停或继续">暂停</button><button id="btn-replay" type="button" aria-label="从头重播">重播</button></div>
+<div id="ctrl"><button id="btn-pause" type="button" aria-label="暂停或继续">暂停</button><button id="btn-mute" type="button" aria-label="静音切换">静音</button><button id="btn-info" type="button" aria-label="史料与说明">说明</button><button id="btn-replay" type="button" aria-label="从头重播">重播</button></div>
+<div id="tl">
+  <div class="track" id="tl-track"><div class="fill" id="tl-fill"></div></div>
+  <div class="chips" id="tl-chips"></div>
+</div>
+
+<div id="modal">
+  <div class="box">
+    <h3>史料、素材与 AI 说明</h3>
+    <h4>史料出处</h4>
+    <p>时间与事件依据《中国共产党简史》（人民出版社，2021）、《中华人民共和国简史》（当代中国出版社，2021）、
+    中国政府网与新华社公开报道的年表口径。逐条对应：1840 鸦片战争、1911 武昌起义、1915《青年杂志》创刊、
+    1919 五四运动、1921 中共一大、1922 中共二大、1927 南昌起义、1928 井冈山会师、1934 长征、1935 遵义会议、
+    1937 卢沟桥事变、1945 日本签署投降书、1949 开国大典、1953 一五计划、1964 首次核试验、1971 恢复联合国席位、
+    1978 十一届三中全会、1997 香港回归、2001 加入世贸、2008 北京奥运、2012 十八大、2013 一带一路、
+    2018 港珠澳大桥、2020 脱贫攻坚、2020 抗疫、2021 建党百年、2022 二十大、2022 空间站、2024 新质生产力、2026 十五五。</p>
+    <h4>素材</h4>
+    <p>全部图形由程序实时绘制，无外部图片素材。配乐为个人学习用途，正式报送前将替换为已授权或无版权音源。</p>
+    <h4>AI 使用范围</h4>
+    <p>视觉代码、动效与文案初稿由 AI 辅助生成；史实条目、时间轴顺序与最终文案由本人核对与修改。
+    页面不含个人信息，署名信息见报送材料。</p>
+    <button class="close" id="modal-close">关闭</button>
+  </div>
+</div>
 <div id="aigc"><b>AI 辅助生成</b> · 生成式人工智能参与意象与文案创作</div>
 
 <noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#04060b;color:#e8f0ff;font:14px/1.9 serif;padding:24px;text-align:center">本页为动画作品，需要启用 JavaScript。<br>文字稿与史料出处见 README。</div></noscript>
@@ -606,6 +653,14 @@
       [[-0.16,-0.12],[-0.12,-0.12],[-0.12,0.20],[-0.16,0.20]],
       [[0.12,-0.12],[0.16,-0.12],[0.16,0.20],[0.12,0.20]]
     ],
+    warship: [
+      [[-0.46,0.16],[-0.34,0.28],[0.34,0.28],[0.46,0.16],[0.40,0.10],[-0.40,0.10]],
+      [[-0.18,0.10],[-0.18,-0.02],[0.12,-0.02],[0.12,0.10]],
+      [[-0.10,-0.02],[-0.06,-0.02],[-0.06,-0.26],[-0.10,-0.26]],
+      [[0.02,-0.02],[0.06,-0.02],[0.06,-0.22],[0.02,-0.22]],
+      [[0.24,-0.02],[0.30,-0.30],[0.34,-0.30],[0.30,-0.02]],
+      [[-0.40,0.16],[-0.52,0.10],[-0.46,0.08],[-0.38,0.12]]
+    ],
     boat: [
       [[-0.46,0.14],[-0.36,0.28],[0.34,0.28],[0.46,0.14],[0.42,0.10],[-0.42,0.10]],
       [[-0.24,0.10],[-0.24,-0.02],[0.04,-0.02],[0.08,0.10]],
@@ -1112,6 +1167,15 @@
       }
     }
     barFill.style.width = (progress * 100).toFixed(2) + '%';
+    if (typeof tlFill !== 'undefined' && tlFill) tlFill.style.width = (progress * 100).toFixed(2) + '%';
+    if (typeof chipEls !== 'undefined' && chipEls.length) {
+      for (var ci2 = 0; ci2 < chipEls.length; ci2++) {
+        var ce = chipEls[ci2];
+        var nxt = (ci2 + 1 < chipEls.length) ? chipEls[ci2 + 1].t : 1.01;
+        var on = progress >= ce.t && progress < nxt;
+        if (on !== ce.on) { ce.on = on; ce.el.className = on ? 'chip on' : 'chip'; }
+      }
+    }
     if (finished && finalFade < 1) finalFade = Math.min(1, finalFade + 0.014);
     if (progress >= FINAL_AT && !finished) {
       finished = true;
@@ -1200,6 +1264,56 @@
   /* ---------------- 输入 ---------------- */
   function clampCam(v) { return Math.max(0, Math.min(L - W, v)); }
   window.__cam = function (frac) { targetCam = clampCam(frac * L); camX = targetCam; };
+
+
+  // ---- 底部时间轴与章节锚点 ----
+  var tlTrack = document.getElementById('tl-track');
+  var tlFill = document.getElementById('tl-fill');
+  var tlChips = document.getElementById('tl-chips');
+  var CHIP_YEARS = ['1840','1919','1921','1927','1934','1949','1964','1978','1997','2008','2020','2026','党徽'];
+  var chipEls = [];
+  (function buildChips() {
+    for (var i = 0; i < CHIP_YEARS.length; i++) {
+      var y = CHIP_YEARS[i];
+      var at = -1;
+      for (var k = 0; k < STAGES.length; k++) {
+        if (String(STAGES[k][0]) === y) { at = k; break; }
+      }
+      if (at < 0) continue;
+      var t = 0;
+      for (var j = 0; j < TIMELINE.length; j++) {
+        if (TIMELINE[j][1] === at) { t = TIMELINE[j][0]; break; }
+      }
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.type = 'button';
+      b.textContent = y;
+      b.setAttribute('aria-label', '跳到 ' + y);
+      (function (target) {
+        b.addEventListener('click', function () { progress = target; });
+      })(t);
+      tlChips.appendChild(b);
+      chipEls.push({ el: b, t: t, at: at });
+    }
+  })();
+
+  tlTrack.addEventListener('click', function (e) {
+    var r = tlTrack.getBoundingClientRect();
+    progress = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  });
+
+  document.getElementById('modal-close').addEventListener('click', function () {
+    document.getElementById('modal').classList.remove('open');
+  });
+  document.getElementById('btn-info').addEventListener('click', function () {
+    document.getElementById('modal').classList.add('open');
+  });
+  var muted = false;
+  document.getElementById('btn-mute').addEventListener('click', function () {
+    muted = !muted;
+    if (audio) audio.muted = muted;
+    this.textContent = muted ? '音效' : '静音';
+  });
 
   // 键盘：←/→ 节点跳转，空格暂停
   document.addEventListener('keydown', function (e) {
@@ -1467,6 +1581,17 @@
 
       // 环境层：按年代给一点氛围（浪/硝烟/灯光/数据流）
       drawAmbient(stageIdx, pal, t, bxc, byc, sSize, bloomK);
+    }
+
+    // 底部到顶部的渐变色场
+    if (bloomK > 0.02) {
+      var bp = PALETTE[ni] || PALETTE[0];
+      var lg = ctx.createLinearGradient(0, H, 0, 0);
+      lg.addColorStop(0, bp.glow + '0.22)');
+      lg.addColorStop(0.55, bp.glow + '0.05)');
+      lg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(0, 0, W, H);
     }
 
     // 每幕的主色氛围（背后一层色场）
