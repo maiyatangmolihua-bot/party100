@@ -12,7 +12,7 @@
 <meta name="ai-generated" content="true">
 <meta name="ai-model" content="DeepSeek">
 <meta name="ai-content-declaration" content="AIGC;AI-assisted;model=DeepSeek">
-<title>光点里的百年</title>
+<title>光点里的两个百年 · 1840—2026</title>
 <style>
   :root{ --ink:#04060b; --white:#f4f7ff; --gold:#ffd79a; --dim:rgba(232,240,255,.5); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -46,9 +46,9 @@
 
   #ctrl{position:fixed;right:14px;bottom:3.2vh;z-index:5;display:flex;gap:8px;
     font:11px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.14em}
-  #ctrl span{cursor:pointer;color:rgba(220,232,250,.55);padding:7px 11px;border-radius:999px;
+  #ctrl button{cursor:pointer;background:none;color:rgba(220,232,250,.55);padding:7px 11px;border-radius:999px;
     border:1px solid rgba(200,220,245,.16);backdrop-filter:blur(4px)}
-  #ctrl span:active{color:#fff;border-color:rgba(255,215,160,.5)}
+  #ctrl button:active{color:#fff;border-color:rgba(255,215,160,.5)}
 
   #aigc{position:fixed;left:14px;bottom:11px;z-index:5;font:11px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
     letter-spacing:.08em;color:rgba(200,220,245,.36);pointer-events:none;user-select:none}
@@ -74,7 +74,7 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
-<audio id="bgm" src="./music.mp3" preload="auto" loop></audio>
+<audio id="bgm" src="./music.mp3" preload="none"></audio>
 <div id="bar"><i id="bar-fill"></i></div>
 
 <div id="sub"><p class="year" id="s-year">1921</p><p class="line" id="s-line">一叶红船，从南湖启航</p></div>
@@ -85,13 +85,13 @@
 
 <div id="rail"></div>
 <div id="railyear">1921</div>
-<div id="ctrl"><span id="btn-pause">暂停</span><span id="btn-replay">重播</span></div>
+<div id="ctrl"><button id="btn-pause" type="button" aria-label="暂停或继续">暂停</button><button id="btn-replay" type="button" aria-label="从头重播">重播</button></div>
 <div id="aigc"><b>AI 辅助生成</b> · 生成式人工智能参与意象与文案创作</div>
 
 <noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#04060b;color:#e8f0ff;font:14px/1.9 serif;padding:24px;text-align:center">本页为动画作品，需要启用 JavaScript。<br>文字稿与史料出处见 README。</div></noscript>
 <div id="start">
-  <h1>光点里的百年</h1>
-  <p>从一叶红船到万家灯火</p>
+  <h1>光点里的两个百年</h1>
+  <p>1840 — 2026</p>
   <div class="go">点 击 开 始</div>
 </div>
 
@@ -138,7 +138,8 @@
     ["2022", "中国空间站", "2022 年底全面建成", "station"],
     ["2024", "新质生产力", "2023 年 9 月首次提出，2024 年系统阐述", "chip"],
     ["2026", "“十五五”开局", "2026 年", "steth"],
-    ["党徽", "中国共产党", "中国共产党党徽", "emblem"]
+    ["党徽", "中国共产党", "中国共产党党徽", "emblem"],
+    ["万家灯火", "从一叶红船，到万家灯火", "2026 年，城里的灯一盏一盏亮起来", "houses"]
   ];
   var LYRICS = [
     ["嘲笑谁恃美扬威", 23.65, 29.65],
@@ -203,7 +204,8 @@
     ["2022", "2022 年底全面建成"],
     ["2024", "2023 年 9 月首次提出，2024 年系统阐述"],
     ["2026", "2026 年"],
-    ["党徽", "中国共产党党徽"]
+    ["党徽", "中国共产党党徽"],
+    ["万家灯火", "2026 年，城里的灯一盏一盏亮起来"]
   ];
 
   var TIMELINE = [
@@ -237,7 +239,8 @@
     [154.00, 27],
     [159.00, 28],
     [164.00, 29],
-    [170.00, 30]
+    [170.00, 30],
+    [182.00, 31]
   ];
 
   function build(fn) {
@@ -593,6 +596,78 @@
   var progress = 0;            // 0..1，由音频或时钟推进
   var playing = false, paused = false, finished = false;
 
+
+  // 实心轮廓（0.5 为半宽），用于可辨识的剪影
+  var POLY = {
+    boat: [
+      [[-0.46,0.18],[-0.34,0.30],[0.30,0.30],[0.46,0.18],[0.40,0.10],[-0.40,0.10]],
+      [[-0.22,0.10],[-0.22,-0.04],[0.10,-0.04],[0.14,0.10]],
+      [[-0.26,-0.04],[0.18,-0.04],[0.12,-0.12],[-0.20,-0.12]],
+      [[0.20,-0.06],[0.22,-0.42],[0.24,-0.42],[0.26,-0.06]],
+      [[0.24,-0.40],[-0.10,-0.30],[-0.10,-0.18],[0.24,-0.10]]
+    ],
+    gate: [
+      [[-0.46,0.34],[0.46,0.34],[0.46,0.04],[-0.46,0.04]],
+      [[-0.36,0.04],[0.36,0.04],[0.32,-0.06],[-0.32,-0.06]],
+      [[-0.40,-0.06],[0.40,-0.06],[0.30,-0.17],[-0.30,-0.17]],
+      [[-0.26,-0.17],[0.26,-0.17],[0.18,-0.27],[-0.18,-0.27]],
+      [[0.05,-0.27],[0.065,-0.27],[0.065,-0.46],[0.05,-0.46]],
+      [[0.065,-0.46],[0.26,-0.41],[0.065,-0.35]],
+      [[-0.43,0.04],[-0.405,0.04],[-0.405,-0.24],[-0.43,-0.24]],
+      [[0.405,0.04],[0.43,0.04],[0.43,-0.24],[0.405,-0.24]]
+    ],
+    torch: [
+      [[-0.055,0.46],[0.055,0.46],[0.045,0.08],[-0.045,0.08]],
+      [[-0.045,0.08],[0.045,0.08],[0.11,-0.06],[0.07,-0.28],[0.0,-0.46],[-0.07,-0.30],[-0.11,-0.08]]
+    ],
+    book: [
+      [[-0.44,0.18],[-0.03,0.11],[-0.03,-0.10],[-0.44,-0.04]],
+      [[0.03,0.11],[0.44,0.18],[0.44,-0.04],[0.03,-0.10]],
+      [[-0.03,0.11],[0.03,0.11],[0.03,-0.10],[-0.03,-0.10]]
+    ],
+    rifle: [
+      [[-0.46,-0.018],[-0.12,-0.018],[-0.12,0.018],[-0.46,0.018]],
+      [[-0.12,-0.055],[0.10,-0.055],[0.10,0.055],[-0.12,0.055]],
+      [[0.10,-0.045],[0.40,0.055],[0.45,0.125],[0.10,0.062]],
+      [[-0.03,0.05],[-0.09,0.19],[-0.01,0.19],[0.03,0.05]]
+    ],
+    factory: [
+      [[-0.46,0.32],[0.46,0.32],[0.46,0.04],[-0.46,0.04]],
+      [[-0.46,0.04],[-0.34,-0.10],[-0.22,0.04]],
+      [[-0.22,0.04],[-0.10,-0.10],[0.02,0.04]],
+      [[0.02,0.04],[0.14,-0.10],[0.26,0.04]],
+      [[0.30,0.04],[0.36,0.04],[0.36,-0.42],[0.30,-0.42]],
+      [[0.10,0.04],[0.16,0.04],[0.16,-0.34],[0.10,-0.34]]
+    ],
+    city: [
+      [[-0.46,0.34],[-0.34,0.34],[-0.34,-0.02],[-0.46,-0.02]],
+      [[-0.30,0.34],[-0.18,0.34],[-0.18,-0.20],[-0.30,-0.20]],
+      [[-0.14,0.34],[-0.02,0.34],[-0.02,0.06],[-0.14,0.06]],
+      [[0.02,0.34],[0.14,0.34],[0.14,-0.28],[0.02,-0.28]],
+      [[0.18,0.34],[0.30,0.34],[0.30,-0.10],[0.18,-0.10]],
+      [[0.34,0.34],[0.46,0.34],[0.46,-0.34],[0.34,-0.34]]
+    ],
+    station: [
+      [[-0.30,-0.03],[0.30,-0.03],[0.30,0.03],[-0.30,0.03]],
+      [[-0.10,-0.12],[-0.02,-0.12],[-0.02,0.12],[-0.10,0.12]],
+      [[0.02,-0.12],[0.10,-0.12],[0.10,0.12],[0.02,0.12]],
+      [[-0.46,-0.10],[-0.32,-0.10],[-0.32,-0.06],[-0.46,-0.06]],
+      [[0.32,-0.10],[0.46,-0.10],[0.46,-0.06],[0.32,-0.06]],
+      [[-0.46,0.06],[-0.32,0.06],[-0.32,0.10],[-0.46,0.10]],
+      [[0.32,0.06],[0.46,0.06],[0.46,0.10],[0.32,0.10]]
+    ],
+    houses: [
+      [[-0.46,0.34],[-0.28,0.34],[-0.28,0.10],[-0.46,0.10]],
+      [[-0.50,0.10],[-0.24,0.10],[-0.37,-0.04]],
+      [[-0.22,0.34],[-0.04,0.34],[-0.04,0.02],[-0.22,0.02]],
+      [[-0.26,0.02],[0.00,0.02],[-0.13,-0.12]],
+      [[0.02,0.34],[0.20,0.34],[0.20,0.12],[0.02,0.12]],
+      [[-0.02,0.12],[0.24,0.12],[0.11,-0.02]],
+      [[0.24,0.34],[0.42,0.34],[0.42,0.06],[0.24,0.06]],
+      [[0.20,0.06],[0.46,0.06],[0.33,-0.08]]
+    ]
+  };
+
   // 时代色板：底 glow / 主色 main / 强调 accent
   var PALETTE = [
     { glow:'rgba(70,90,110,', main:'#6f7f8f', accent:'#b23a2e' }, // 1840
@@ -625,7 +700,8 @@
     { glow:'rgba(50,110,140,',main:'#9fd8ff', accent:'#ffd27a' }, // 2022 空间站
     { glow:'rgba(40,110,120,',main:'#6fe3d2', accent:'#cfe9ff' }, // 2024
     { glow:'rgba(30,105,120,',main:'#6fe3d2', accent:'#cfe9ff' }, // 2026
-    { glow:'rgba(120,45,40,', main:'#e8b96a', accent:'#ffd27a' }  // 党徽
+    { glow:'rgba(120,45,40,', main:'#e8b96a', accent:'#ffd27a' }, // 党徽
+    { glow:'rgba(160,110,55,', main:'#ffcf87', accent:'#ff9a3c' }  // 万家灯火
   ];
 
   // 材质：半调网点 / 蓝图线框 / 剪影边缘光
@@ -635,7 +711,7 @@
     'silhouette','wireframe','wireframe','wireframe','halftone','photo',
     'photo','photo','photo','wireframe','wireframe','silhouette',
     'silhouette','halftone','silhouette','wireframe','wireframe','silhouette',
-    'silhouette'
+    'silhouette','silhouette'
   ];
 
   // 构图：每幕位置/大小/角度都不同
@@ -685,6 +761,41 @@
         g.beginPath();
         g.arc(S / 2 + sh[sj][0] * S * 0.46, S / 2 + sh[sj][1] * S * 0.46, 1.2, 0, 6.283);
         g.fill();
+      }
+      g.globalAlpha = 1;
+      artCache[key] = cv2;
+      return cv2;
+    }
+
+    // 实心轮廓：直接填多边形
+    var poly = POLY[STAGES[idx][3]];
+    if (poly) {
+      var mk = document.createElement('canvas');
+      mk.width = mk.height = S;
+      var mc = mk.getContext('2d');
+      mc.fillStyle = '#fff';
+      for (var pi = 0; pi < poly.length; pi++) {
+        var pgon = poly[pi];
+        mc.beginPath();
+        for (var pj = 0; pj < pgon.length; pj++) {
+          var px3 = S / 2 + pgon[pj][0] * S * 0.92;
+          var py3 = S / 2 + pgon[pj][1] * S * 0.92;
+          if (pj === 0) mc.moveTo(px3, py3); else mc.lineTo(px3, py3);
+        }
+        mc.closePath(); mc.fill();
+      }
+      var md2 = mc.getImageData(0, 0, S, S).data;
+      function solid2(x2, y2) { return md2[((y2 | 0) * S + (x2 | 0)) * 4 + 3] > 120; }
+      var st2 = 4;
+      for (var yy = 0; yy < S; yy += st2) {
+        for (var xx = 0; xx < S; xx += st2) {
+          if (!solid2(xx, yy)) continue;
+          var ne = !solid2(xx + 5, yy) || !solid2(xx - 5, yy) || !solid2(xx, yy + 5) || !solid2(xx, yy - 5);
+          g.fillStyle = ne ? pal.main : (mat === 'wireframe' ? pal.accent : pal.main);
+          g.globalAlpha = ne ? 1 : 0.86;
+          var r2 = ne ? st2 * 0.52 : st2 * 0.46;
+          g.beginPath(); g.arc(xx, yy, r2, 0, 6.283); g.fill();
+        }
       }
       g.globalAlpha = 1;
       artCache[key] = cv2;
@@ -804,9 +915,9 @@
     ctx.globalCompositeOperation = 'lighter';
   }
 
-  var FINAL_AT = 0.982;
+  var FINAL_AT = 0.986;
   var finalFade = 0;
-  var totalSec = 180.00;          // 歌曲长度（无音频时按时钟走）
+  var totalSec = 188.00;          // 歌曲长度（无音频时按时钟走）
   var audio = null, hasAudio = false;
   var lastStage = -1, lastLine = -1;
   var lastBloom = 0;
@@ -1123,7 +1234,7 @@
   });
   window.addEventListener('pointermove', function (e) {
     if (!dragging) return;
-    progress = Math.max(0, Math.min(1, progress - (e.clientX - lastX) * 0.00055));
+    progress = Math.max(0, Math.min(1, progress + (e.clientX - lastX) * 0.00055));
     lastX = e.clientX;
   });
   window.addEventListener('pointerup', function () { dragging = false; });
@@ -1356,7 +1467,19 @@
     requestAnimationFrame(frame);
   }
 
-  window.addEventListener('resize', resize);
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      W = window.innerWidth; H = window.innerHeight;
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.floor(W * DPR); cv.height = Math.floor(H * DPR);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      L = Math.max(W * 1.6, W * 0.95 * MO);
+      artCache = {};
+    }, 180);
+  });
   window.addEventListener('orientationchange', function () { setTimeout(resize, 200); });
 
   spriteCool = mkSprite('226,240,255');
