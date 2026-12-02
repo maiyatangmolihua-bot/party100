@@ -109,7 +109,7 @@
 
 <div id="rail"></div>
 <div id="railyear">1921</div>
-<div id="ctrl"><button id="btn-pause" type="button" aria-label="暂停或继续">暂停</button><button id="btn-mute" type="button" aria-label="静音切换">静音</button><button id="btn-info" type="button" aria-label="史料与说明">说明</button><button id="btn-replay" type="button" aria-label="从头重播">重播</button></div>
+<div id="ctrl"><button id="btn-pause" type="button" aria-label="暂停或继续">暂停</button><button id="btn-density" type="button" aria-label="切换密度">密度：高</button><button id="btn-mute" type="button" aria-label="静音切换">静音</button><button id="btn-info" type="button" aria-label="史料与说明">说明</button><button id="btn-replay" type="button" aria-label="从头重播">重播</button></div>
 <div id="tl">
   <div class="track" id="tl-track"><div class="fill" id="tl-fill"></div></div>
   <div class="chips" id="tl-chips"></div>
@@ -1023,6 +1023,86 @@
     ctx.globalCompositeOperation = 'lighter';
   }
 
+
+  // 沿轮廓巡游的光珠（桥、丝路、城市）
+  function drawFlowBeads(idx, pal, t, cx, cy, s, k) {
+    var yr = String(STAGES[idx][0]);
+    if (yr !== '2013' && yr !== '2018' && yr !== '2026' && yr !== '万家灯火') return;
+    var sh = SH[STAGES[idx][3]];
+    if (!sh || !sh.length) return;
+    var n = sh.length;
+    var speed = 0.55 + 0.25 * Math.sin(t * 0.4);
+    ctx.globalCompositeOperation = 'lighter';
+    for (var b = 0; b < 7; b++) {
+      var ph = ((t * speed + b / 7) % 1);
+      var i0 = Math.floor(ph * n) % n;
+      var pt = sh[i0];
+      var bx = cx + pt[0] * s * 0.92;
+      var by = cy + pt[1] * s * 0.92;
+      ctx.globalAlpha = 0.85 * k;
+      ctx.fillStyle = '#fff8e0';
+      ctx.beginPath(); ctx.arc(bx, by, 2.6, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = 0.28 * k;
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath(); ctx.arc(bx, by, 5.5, 0, 6.283); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+  }
+
+  // 万家灯火：窗格独立呼吸，其中一扇特别亮
+  function drawWindows(idx, pal, t, cx, cy, s, k) {
+    if (STAGES[idx][3] !== 'houses') return;
+    var cols = 14, rows = 6;
+    var x0 = cx - s * 0.44, y0 = cy - s * 0.10;
+    var dx = (s * 0.88) / cols, dy = (s * 0.42) / rows;
+    ctx.globalCompositeOperation = 'lighter';
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var ph = hashN(r * 31 + c * 7, 3);
+        var br = 0.35 + 0.65 * Math.abs(Math.sin(t * (0.6 + ph * 1.4) + ph * 9));
+        var isHero = (r === 3 && c === 9);
+        ctx.globalAlpha = Math.min(1, (isHero ? 1 : 0.45 + br * 0.55) * k);
+        ctx.fillStyle = isHero ? '#fffdf2' : (ph > 0.5 ? '#ffd79a' : '#ffe9c4');
+        var w2 = isHero ? 3.6 : 2.2;
+        ctx.fillRect(x0 + c * dx, y0 + r * dy, w2, w2 * 1.2);
+      }
+    }
+    ctx.globalCompositeOperation = 'lighter';
+  }
+
+  // 升腾金火
+  function drawEmbers(t, k) {
+    var want = lowDensity ? 28 : 70;
+    while (embers.length < want) {
+      embers.push({ x: hashN(embers.length, 11) * W, y: H + 10, v: 0.8 + hashN(embers.length, 13) * 1.8, r: 1 + hashN(embers.length, 17) * 1.8 });
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < embers.length; i++) {
+      var e = embers[i];
+      e.y -= e.v;
+      if (e.y < -10) { e.y = H + 10; e.x = hashN(i + Math.floor(t), 19) * W; }
+      ctx.globalAlpha = (lowDensity ? 0.16 : 0.24) * k;
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+  }
+
+  // 指针涟漪
+  function drawRipples(k) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var r = ripples[i];
+      r.rad += 3.0; r.a -= 0.018;
+      if (r.a <= 0) { ripples.splice(i, 1); continue; }
+      ctx.globalAlpha = r.a * k;
+      ctx.strokeStyle = '#ffd79a';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.rad, 0, 6.283); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+  }
+
   // 环境层：浪 / 硝烟 / 稻浪 / 塔吊 / 车流 / 数据流（极简程序化）
   function drawAmbient(idx, pal, t, cx, cy, s, k) {
     var key = STAGES[idx][3];
@@ -1071,9 +1151,12 @@
     ctx.globalCompositeOperation = 'lighter';
   }
 
-  var FINAL_AT = 0.990;
+  var FINAL_AT = 0.996;
   var finalFade = 0;
   var bloomK = 0;
+  var prevStage = -1, prevT0 = 0, curStageIdx = -1;
+  var lowDensity = false;
+  var embers = [], ripples = [];
   var totalSec = 188.00;          // 歌曲长度（无音频时按时钟走）
   var audio = null, hasAudio = false;
   var lastStage = -1, lastLine = -1;
@@ -1392,6 +1475,13 @@
     document.getElementById('modal').classList.add('open');
   });
   var muted = false;
+  var densityBtn = document.getElementById('btn-density');
+  if (densityBtn) {
+    densityBtn.addEventListener('click', function () {
+      lowDensity = !lowDensity;
+      this.textContent = lowDensity ? '密度：流畅' : '密度：高';
+    });
+  }
   document.getElementById('btn-mute').addEventListener('click', function () {
     muted = !muted;
     if (audio) audio.muted = muted;
@@ -1432,6 +1522,15 @@
       if (c2) { c2.style.opacity = '0.18'; }
     }, 3000);
   }
+  var lastRip = 0;
+  window.addEventListener('pointermove', function (e) {
+    var now2 = performance.now();
+    if (now2 - lastRip > 130) {
+      lastRip = now2;
+      ripples.push({ x: e.clientX, y: e.clientY, rad: 4, a: 0.28 });
+      if (ripples.length > 24) ripples.shift();
+    }
+  });
   window.addEventListener('pointermove', wake);
   window.addEventListener('pointerdown', wake);
   document.addEventListener('keydown', wake);
@@ -1632,7 +1731,7 @@
     for (var gi = 0; gi < ghost.length; gi++) {
       var gidx = ni + ghost[gi].k;
       if (gidx < 0 || gidx >= STAGES.length) continue;
-      if (String(STAGES[gidx][0]).length > 4) continue;
+      if (!/^\d{4}$/.test(String(STAGES[gidx][0]))) continue;
       var gx = W * (0.5 + ghost[gi].k * 0.32);
       var gy = H * 0.40 + ghost[gi].k * 26;
       ctx.font = (W * 0.085) + 'px "Songti SC","STSong",serif';
@@ -1673,6 +1772,10 @@
       // 环境层：按年代给一点氛围（浪/硝烟/灯光/数据流）
       drawAmbient(stageIdx, pal, t, bxc, byc, sSize, bloomK);
       drawFestive(stageIdx, pal, t, bxc, byc, sSize, bloomK);
+      drawFlowBeads(stageIdx, pal, t, bxc, byc, sSize, bloomK);
+      drawWindows(stageIdx, pal, t, bxc, byc, sSize, bloomK);
+      drawEmbers(bloomK);
+      drawRipples(bloomK);
     }
 
     // 底部到顶部的渐变色场
