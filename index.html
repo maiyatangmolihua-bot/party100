@@ -16,7 +16,7 @@
     font-family:"Songti SC","STSong","SimSun",Georgia,serif;overflow:hidden;-webkit-font-smoothing:antialiased}
   #cv{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 
-  #sub{position:fixed;left:0;right:0;bottom:10vh;z-index:3;text-align:center;padding:0 22px;
+  #sub{position:fixed;left:0;right:0;bottom:6vh;z-index:3;text-align:center;padding:0 22px;
     pointer-events:none;transition:opacity .5s ease}
   #sub .year{font-size:clamp(26px,8vw,46px);letter-spacing:.06em;line-height:1;margin:0 0 10px;
     color:var(--gold);text-shadow:0 0 30px rgba(255,196,120,.4);font-variant-numeric:tabular-nums}
@@ -727,66 +727,69 @@
   var lyricChars = [];
   var activeLine = -1;
 
+  var linePool = [];      // 当前行 + 正在淡出的上一行
+
   function spawnLine(idx) {
-    lyricChars.length = 0;
+    // 旧行进入淡出
+    for (var q = 0; q < linePool.length; q++) {
+      if (!linePool[q].out) { linePool[q].out = performance.now(); }
+    }
     var l = LYRICS[idx];
-    var chars = l[0].split('');
-    var fs = Math.min(W * 0.075, H * 0.045, (W * 0.86) / Math.max(1, chars.length));
-    fs = Math.max(15, fs);
-    var gap = fs * 1.08;
-    var totalW = chars.length * gap;
-    var startX = W / 2 - totalW / 2 + gap / 2;
-    var baseY = H * 0.66;
+    var chars = [];
+    for (var ci = 0; ci < l[0].length; ci++) {
+      if (l[0][ci] !== ' ') chars.push(l[0][ci]);
+    }
+    var n = chars.length;
+    var fs = Math.min(W * 0.072, H * 0.042, (W * 0.80) / Math.max(1, n));
+    fs = Math.max(14, fs);
+    // 两端对齐：首字贴左边界，末字贴右边界，中间等距
+    var margin = W * 0.10;
+    var span = W - margin * 2;
+    var step = n > 1 ? span / (n - 1) : 0;
+    var baseY = H * 0.735;
     var now = performance.now();
-    for (var i = 0; i < chars.length; i++) {
-      if (chars[i] === ' ') continue;
-      var ang = -Math.PI * 0.62 + (Math.random() - 0.5) * 0.5;
-      var dist = W * (0.35 + Math.random() * 0.35);
-      lyricChars.push({
+    var line = { chars: [], out: 0, t0: now };
+    for (var i = 0; i < n; i++) {
+      line.chars.push({
         ch: chars[i],
-        tx: startX + i * gap,
-        ty: baseY,
-        sx: startX + i * gap + Math.cos(ang) * dist,
-        sy: baseY + Math.sin(ang) * dist,
-        t0: now + i * 55,
-        dur: 720,
+        x: margin + step * i,
+        y: baseY,
+        t0: now + i * 90,
         fs: fs
       });
     }
+    linePool.push(line);
+    if (linePool.length > 3) linePool.shift();
   }
 
   function drawLyrics(now) {
-    if (!lyricChars.length) return;
+    if (!linePool.length) return;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (var i = 0; i < lyricChars.length; i++) {
-      var c = lyricChars[i];
-      if (now < c.t0) continue;
-      var u = Math.min(1, (now - c.t0) / c.dur);
-      var e = 1 - Math.pow(1 - u, 3);
-      var x = c.sx + (c.tx - c.sx) * e;
-      var y = c.sy + (c.ty - c.sy) * e;
-      ctx.font = c.fs + 'px "Songti SC","STSong","SimSun",serif';
-
-      if (u < 1) {
-        var tail = 26 * (1 - u) + 6;
-        var dx = (c.tx - c.sx), dy = (c.ty - c.sy);
-        var len = Math.sqrt(dx*dx + dy*dy) || 1;
-        ctx.globalAlpha = 0.16 * (1 - u * 0.6);
-        ctx.strokeStyle = 'rgba(255,228,186,0.9)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x - dx / len * tail * 3, y - dy / len * tail * 3);
-        ctx.stroke();
+    for (var li = 0; li < linePool.length; li++) {
+      var L = linePool[li];
+      var outK = L.out ? Math.min(1, (now - L.out) / 520) : 0;
+      if (outK >= 1) continue;
+      var lineAlpha = 1 - outK;
+      var drift = -outK * 12;          // 旧行上浮淡出
+      for (var i = 0; i < L.chars.length; i++) {
+        var c = L.chars[i];
+        var dt2 = now - c.t0;
+        if (dt2 < 0) continue;
+        // 逐字点亮：0→1 在 220ms 内完成，随后留 300ms 高光
+        var k = Math.min(1, dt2 / 220);
+        var flash = Math.max(0, 1 - dt2 / 520);
+        var a = (0.30 + 0.62 * k) * lineAlpha;
+        ctx.globalAlpha = Math.max(0, Math.min(1, a));
+        ctx.font = c.fs + 'px "Songti SC","STSong","SimSun",serif';
+        ctx.fillStyle = flash > 0.02
+          ? 'rgba(255,246,224,1)'
+          : 'rgba(226,236,252,0.92)';
+        ctx.shadowColor = 'rgba(255,205,140,' + (0.20 + flash * 0.65).toFixed(3) + ')';
+        ctx.shadowBlur = 4 + flash * 16;
+        ctx.fillText(c.ch, c.x, c.y + drift);
+        ctx.shadowBlur = 0;
       }
-
-      ctx.globalAlpha = u < 1 ? 0.18 + 0.34 * u : 0.62;
-      ctx.fillStyle = 'rgba(255,242,214,1)';
-      ctx.shadowColor = 'rgba(255,205,140,0.75)';
-      ctx.shadowBlur = u < 1 ? 12 : 5;
-      ctx.fillText(c.ch, x, y);
-      ctx.shadowBlur = 0;
     }
     ctx.globalAlpha = 1;
   }
@@ -1087,6 +1090,131 @@
             }
           }
         }
+      }
+
+      // ---- 每个物件的“活起来”特效 ----
+      (function fx() {
+        var kx = W * 0.5 + mv.dx, ky = cy + mv.dy;
+        var key = shapeKey;
+
+        if (key === 'rifle') {
+          // 枪口火光 + 后坐 + 硝烟
+          var mx = kx + scale * 0.46, my = ky - scale * 0.02;
+          var recoil = Math.max(0, Math.sin(t * 2.2));
+          for (var f = 0; f < 26; f++) {
+            var fa = Math.random() * 6.283;
+            var fr = Math.random() * scale * 0.10 * (0.6 + recoil);
+            ctx.globalAlpha = Math.max(0, 0.5 * recoil * (0.4 + Math.random() * 0.6)) * bloom;
+            var fsz = 2 + Math.random() * 4;
+            ctx.drawImage(spriteWarm, mx + Math.cos(fa) * fr - fsz/2, my + Math.sin(fa) * fr - fsz/2, fsz, fsz);
+          }
+          for (var sm = 0; sm < 14; sm++) {
+            var sy2 = my - ((t * 40 + sm * 22) % (scale * 0.5));
+            ctx.globalAlpha = Math.max(0, 0.16 * (1 - (my - sy2) / (scale * 0.5))) * bloom;
+            ctx.drawImage(spriteCool, mx + Math.sin(t * 2 + sm) * 8 - 3, sy2 - 3, 6, 6);
+          }
+        }
+
+        if (key === 'gate') {
+          // 人声鼎沸：城楼下一片攒动的光点 + 旗面飘动
+          for (var p2 = 0; p2 < 90; p2++) {
+            var px2 = kx + (Math.random() - 0.5) * scale * 1.5;
+            var py2 = ky + scale * (0.34 + Math.random() * 0.22) + Math.sin(t * 3 + p2) * 3;
+            ctx.globalAlpha = Math.max(0, (0.10 + Math.random() * 0.28)) * bloom;
+            ctx.drawImage(spriteWarm, px2, py2, 3, 3);
+          }
+          for (var fl = 0; fl < 40; fl++) {
+            var fu = fl / 40;
+            var fx2 = kx + scale * 0.02 + fu * scale * 0.42 + Math.sin(t * 4 + fu * 6) * 4;
+            var fy2 = ky - scale * 0.30 - fu * scale * 0.16;
+            ctx.globalAlpha = 0.35 * bloom;
+            ctx.drawImage(spriteWarm, fx2, fy2, 3.4, 3.4);
+          }
+        }
+
+        if (key === 'torch') {
+          // 火星上飘
+          for (var e2 = 0; e2 < 40; e2++) {
+            var rise = (t * 60 + e2 * 17) % (scale * 0.7);
+            ctx.globalAlpha = Math.max(0, (0.35 - rise / (scale * 0.7) * 0.35)) * bloom;
+            var ex2 = kx + Math.sin(t * 3 + e2) * (6 + rise * 0.12);
+            ctx.drawImage(spriteWarm, ex2, ky - scale * 0.18 - rise, 3, 3);
+          }
+        }
+
+        if (key === 'factory') {
+          for (var c3 = 0; c3 < 3; c3++) {
+            for (var s3 = 0; s3 < 16; s3++) {
+              var sy3 = (t * 26 + s3 * 14 + c3 * 40) % (scale * 0.7);
+              ctx.globalAlpha = Math.max(0, 0.16 * (1 - sy3 / (scale * 0.7))) * bloom;
+              var sx3 = kx - scale * 0.20 + c3 * scale * 0.24 + Math.sin(t * 1.4 + s3) * 10;
+              ctx.drawImage(spriteCool, sx3, ky - scale * 0.42 - sy3, 7, 7);
+            }
+          }
+        }
+
+        if (key === 'mushroom') {
+          var ring = (t * 0.6) % 1;
+          for (var r3 = 0; r3 < 70; r3++) {
+            var ra = (r3 / 70) * 6.283;
+            var rr3 = scale * (0.15 + ring * 0.75);
+            ctx.globalAlpha = Math.max(0, 0.30 * (1 - ring)) * bloom;
+            ctx.drawImage(spriteWarm, kx + Math.cos(ra) * rr3, ky + Math.sin(ra) * rr3 * 0.5, 3, 3);
+          }
+        }
+
+        if (key === 'rings') {
+          for (var g3 = 0; g3 < 60; g3++) {
+            var ga2 = (g3 / 60) * 6.283 + t * 0.4;
+            ctx.globalAlpha = 0.22 * bloom;
+            ctx.drawImage(spriteCool, kx + Math.cos(ga2) * scale * 0.56, ky + Math.sin(ga2) * scale * 0.34, 3, 3);
+          }
+        }
+
+        if (key === 'station') {
+          for (var sp3 = 0; sp3 < 30; sp3++) {
+            var tw3 = 0.5 + 0.5 * Math.sin(t * 2.4 + sp3);
+            ctx.globalAlpha = 0.45 * tw3 * bloom;
+            ctx.drawImage(spriteCool, kx + (Math.random() > 0.5 ? 1 : -1) * scale * (0.30 + Math.random() * 0.12),
+                          ky - scale * 0.14 + Math.random() * scale * 0.28, 2.6, 2.6);
+          }
+        }
+
+        if (key === 'steth') {
+          var beat = Math.pow(0.5 + 0.5 * Math.sin(t * 3.6), 6);
+          ctx.globalAlpha = 0.35 + beat * 0.45;
+          var bz = 5 + beat * 8;
+          ctx.drawImage(spriteWarm, kx + scale * 0.13 - bz/2, ky + scale * 0.40 - bz/2, bz, bz);
+        }
+
+        if (key === 'chip') {
+          for (var cp = 0; cp < 8; cp++) {
+            var ph2 = (t * 0.8 + cp / 8) % 1;
+            ctx.globalAlpha = 0.35 * bloom;
+            ctx.drawImage(spriteCool, kx - scale * 0.24 + ph2 * scale * 0.48, ky - scale * 0.02, 2.8, 2.8);
+          }
+        }
+
+        if (key === 'city') {
+          for (var w3 = 0; w3 < 46; w3++) {
+            var flick = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.9 + w3 * 1.7));
+            ctx.globalAlpha = flick * 0.30 * bloom;
+            ctx.drawImage(spriteWarm, kx - scale * 0.45 + (w3 * 37) % (scale * 0.9),
+                          ky + scale * 0.30 - (w3 % 5) * scale * 0.09, 2.4, 2.4);
+          }
+        }
+      })();
+
+      // 双线锐化：整体再画一遍更小更亮的轮廓
+      for (var d3 = 0; d3 < shapePts.length; d3 += 3) {
+        var s3b = shapePts[d3];
+        var pt3 = sh[d3 % sh.length];
+        var lx3 = pt3[0] * scale * 0.955 * mv.squash;
+        var ly3 = pt3[1] * scale * 0.955;
+        var tx3 = W * 0.5 + (lx3 * cosR - ly3 * sinR) + mv.dx;
+        var ty3 = cy + (lx3 * sinR + ly3 * cosR) + mv.dy;
+        ctx.globalAlpha = Math.max(0, Math.min(0.9, 0.55 * bloom));
+        ctx.drawImage(spriteCool, tx3 - 1.4, ty3 - 1.4, 2.8, 2.8);
       }
 
       // 图形内部的散点，让轮廓里也发光
