@@ -23,6 +23,11 @@
   #sub .line{font-size:clamp(14px,4vw,22px);letter-spacing:.08em;margin:0;line-height:1.6;
     color:rgba(232,240,255,.75)}
 
+  #note{position:fixed;left:18px;top:7vh;z-index:4;max-width:56vw;pointer-events:none;
+    padding-left:10px;border-left:1px solid rgba(255,215,160,.35);transition:opacity .5s}
+  #note .ny{font:12px/1 "Songti SC",serif;letter-spacing:.22em;color:rgba(255,215,160,.85);margin:0 0 8px}
+  #note .nt{font:11.5px/1.85 "Songti SC",serif;letter-spacing:.06em;color:rgba(214,230,252,.55);margin:0}
+
   #bar{position:fixed;left:0;right:0;top:0;height:2px;z-index:5;background:rgba(255,255,255,.06)}
   #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(255,215,160,.5),var(--gold));
     box-shadow:0 0 12px rgba(255,205,140,.7)}
@@ -69,6 +74,10 @@
 <div id="bar"><i id="bar-fill"></i></div>
 
 <div id="sub"><p class="year" id="s-year">1921</p><p class="line" id="s-line">一叶红船，从南湖启航</p></div>
+<div id="note">
+  <p class="ny" id="n-year">1921</p>
+  <p class="nt" id="n-text">上海石库门里开会，最后一天转到嘉兴南湖的船上</p>
+</div>
 
 <div id="rail"></div>
 <div id="railyear">1921</div>
@@ -154,6 +163,36 @@
     ["假如你舍一滴泪 假如老去我能陪", 212.63, 218.66],
     ["烟波里成灰 也去得完美", 218.66, 226.00]
   ];
+  var NOTES = [
+    ["1921", "上海石库门里开会，最后一天转到嘉兴南湖的船上"],
+    ["1922", "提出反帝反封建的民主革命纲领"],
+    ["1927", "8 月 1 日，南昌城头的枪声"],
+    ["1928", "井冈山会师，农村包围城市"],
+    ["1934", "10 月出发，两年后三大主力会师"],
+    ["1935", "长征途中，遵义会议纠正军事路线"],
+    ["1937", "七七事变后，全民族抗战开始"],
+    ["1945", "8 月 15 日，日本宣布无条件投降"],
+    ["1949", "10 月 1 日，天安门城楼上的宣告"],
+    ["1953", "第一个五年计划开始实施"],
+    ["1964", "10 月 16 日，罗布泊上一声巨响"],
+    ["1971", "10 月 25 日，恢复联合国合法席位"],
+    ["1978", "十一届三中全会，改革开放"],
+    ["1997", "7 月 1 日，香港回归祖国"],
+    ["2001", "12 月 11 日，正式加入世界贸易组织"],
+    ["2008", "8 月 8 日，北京奥运会开幕"],
+    ["2012", "党的十八大，进入新时代"],
+    ["2013", "共建“一带一路”倡议提出"],
+    ["2018", "10 月 24 日，港珠澳大桥通车"],
+    ["2020", "现行标准下农村贫困人口全部脱贫"],
+    ["2020", "武汉封城，全国驰援"],
+    ["2021", "7 月 1 日，建党一百周年"],
+    ["2022", "10 月，党的二十大召开"],
+    ["2022", "中国空间站全面建成"],
+    ["2024", "提出发展新质生产力"],
+    ["2026", "“十五五”开局之年"],
+    ["1949", "从一叶红船到万家灯火"]
+  ];
+
   var TIMELINE = [
     [0.00, 0],
     [34.50, 1],
@@ -619,6 +658,9 @@
       sYear.textContent = STAGES[i][0];
       sLine.textContent = STAGES[i][1];
       railYear.textContent = STAGES[i][0];
+      var nEl = document.getElementById('n-year');
+      var tEl = document.getElementById('n-text');
+      if (NOTES[i]) { nEl.textContent = NOTES[i][0]; tEl.textContent = NOTES[i][1]; }
       for (var ri = 0; ri < railItems.length; ri++) {
         railItems[ri].className = ri === i ? 'on' : (ri < i ? 'seen' : '');
       }
@@ -648,7 +690,7 @@
     var now = performance.now();
     for (var i = 0; i < chars.length; i++) {
       if (chars[i] === ' ') continue;
-      var ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 0.9;
+      var ang = -Math.PI * 0.62 + (Math.random() - 0.5) * 0.5;
       var dist = W * (0.35 + Math.random() * 0.35);
       lyricChars.push({
         ch: chars[i],
@@ -657,7 +699,7 @@
         sx: startX + i * gap + Math.cos(ang) * dist,
         sy: baseY + Math.sin(ang) * dist,
         t0: now + i * 55,
-        dur: 460,
+        dur: 720,
         fs: fs
       });
     }
@@ -680,7 +722,7 @@
         var tail = 26 * (1 - u) + 6;
         var dx = (c.tx - c.sx), dy = (c.ty - c.sy);
         var len = Math.sqrt(dx*dx + dy*dy) || 1;
-        ctx.globalAlpha = 0.26 * (1 - u * 0.6);
+        ctx.globalAlpha = 0.16 * (1 - u * 0.6);
         ctx.strokeStyle = 'rgba(255,228,186,0.9)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -689,10 +731,10 @@
         ctx.stroke();
       }
 
-      ctx.globalAlpha = u < 1 ? 0.30 + 0.55 * u : 0.92;
+      ctx.globalAlpha = u < 1 ? 0.18 + 0.34 * u : 0.62;
       ctx.fillStyle = 'rgba(255,242,214,1)';
       ctx.shadowColor = 'rgba(255,205,140,0.75)';
-      ctx.shadowBlur = u < 1 ? 14 : 8;
+      ctx.shadowBlur = u < 1 ? 12 : 5;
       ctx.fillText(c.ch, x, y);
       ctx.shadowBlur = 0;
     }
@@ -938,11 +980,34 @@
       var scale = Math.min(W * 0.62, H * 0.42);
       var cy = H * 0.40;
 
+      // 每个物件的“活起来”：船在游、书在翻、其余轻摆
+      var mv = { dx: 0, dy: 0, rot: 0, squash: 1, bend: 0 };
+      var shapeKey = STAGES[ni][3];
+      if (shapeKey === 'boat') {
+        mv.dx = Math.sin(t * 0.7) * W * 0.055;
+        mv.dy = Math.sin(t * 1.5) * H * 0.010;
+        mv.rot = Math.sin(t * 0.55) * 0.055;
+      } else if (shapeKey === 'book') {
+        mv.dx = Math.sin(t * 0.5) * W * 0.012;
+        mv.squash = 0.92 + 0.08 * Math.cos(t * 1.4);
+        mv.bend = Math.sin(t * 1.2) * 0.06;
+      } else if (shapeKey === 'city') {
+        mv.dy = Math.sin(t * 0.8) * H * 0.006;
+      } else if (shapeKey === 'rifle' || shapeKey === 'bridge') {
+        mv.dy = Math.sin(t * 1.1) * H * 0.004;
+      } else {
+        mv.dy = Math.sin(t * 0.9) * H * 0.004;
+        mv.rot = Math.sin(t * 0.6) * 0.012;
+      }
+      var cosR = Math.cos(mv.rot), sinR = Math.sin(mv.rot);
+
       for (var k = 0; k < shapePts.length; k++) {
         var s = shapePts[k];
         var pt = sh[k % sh.length];
-        var tx = W * 0.5 + pt[0] * scale;
-        var ty = cy + pt[1] * scale;
+        var lx = pt[0] * scale * mv.squash;
+        var ly = pt[1] * scale + Math.sin(pt[0] * 3 + t) * mv.bend * scale;
+        var tx = W * 0.5 + (lx * cosR - ly * sinR) + mv.dx;
+        var ty = cy + (lx * sinR + ly * cosR) + mv.dy;
         var jitter = (Math.random() - 0.5) * 2.2;
         var a2 = s.a * (0.6 + 0.4 * Math.sin(t * 1.6 + s.ph)) * bloom;
         var sz2 = s.s * (2.5 + Math.random() * 0.6);
