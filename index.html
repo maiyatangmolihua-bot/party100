@@ -2197,6 +2197,173 @@
     }
   };
 
+
+  // ===== 主舞台定格群像（四层纵深，只呼吸不位移）=====
+  var Stage = {
+    members: (function () {
+      var arr = [];
+      for (var i = 0; i < 88; i++) {
+        arr.push({
+          tier: i % 4,
+          slot: Math.floor(i / 4),
+          spread: (((i * 29) % 100) / 100) - 0.5,
+          ph: i * 0.73,
+          seed: i
+        });
+      }
+      return arr;
+    })(),
+
+    figure: function (ctx, x, y, sc, isArmy, isYouth, pal, t, ph) {
+      var breathe = Math.sin(t * 1.6 + ph) * 1.2 * sc;
+      var py = y + breathe;
+      var hr = 5.2 * sc, hy = py - 25 * sc;
+
+      // 头
+      ctx.fillStyle = 'rgba(9,14,24,0.94)';
+      ctx.strokeStyle = pal.main;
+      ctx.lineWidth = Math.max(1.2, 1.8 * sc);
+      ctx.beginPath(); ctx.arc(x, hy, hr, 0, 6.283); ctx.fill(); ctx.stroke();
+
+      // 军帽 + 红星 / 青年火种
+      if (isArmy) {
+        ctx.fillStyle = 'rgba(30,52,40,0.96)';
+        ctx.beginPath();
+        ctx.moveTo(x - hr * 1.42, hy - hr * 0.52);
+        ctx.lineTo(x + hr * 1.42, hy - hr * 0.52);
+        ctx.lineTo(x + hr * 0.9, hy - hr * 1.55);
+        ctx.lineTo(x - hr * 0.9, hy - hr * 1.55);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ff4d4d';
+        ctx.beginPath(); ctx.arc(x, hy - hr * 1.0, Math.max(1.4, 2.0 * sc), 0, 6.283); ctx.fill();
+      } else if (isYouth) {
+        ctx.fillStyle = '#ffe599';
+        ctx.beginPath(); ctx.arc(x + hr * 0.7, hy - hr * 0.9, Math.max(1.3, 1.8 * sc), 0, 6.283); ctx.fill();
+      }
+
+      // 躯干：肩—腰—下摆，实心梯形（有体积，不是细棍）
+      var topY = hy + hr * 1.1, midY = py - 10 * sc, botY = py - 2 * sc;
+      var sw = 9.6 * sc, ww = 8.2 * sc, hw = 11.2 * sc;
+      ctx.fillStyle = isArmy ? 'rgba(30,52,40,0.92)' : 'rgba(18,30,52,0.92)';
+      ctx.strokeStyle = pal.main;
+      ctx.lineWidth = Math.max(1.2, 1.9 * sc);
+      ctx.beginPath();
+      ctx.moveTo(x - sw, topY);
+      ctx.lineTo(x + sw, topY);
+      ctx.lineTo(x + ww, midY);
+      ctx.lineTo(x + hw, botY);
+      ctx.lineTo(x - hw, botY);
+      ctx.lineTo(x - ww, midY);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // 武装带
+      if (isArmy) {
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = Math.max(1, 1.3 * sc);
+        ctx.beginPath();
+        ctx.moveTo(x - sw * 0.72, topY + 1.1 * sc);
+        ctx.lineTo(x + sw * 0.72, botY - 1.1 * sc);
+        ctx.stroke();
+      }
+      // 腿（短竖线，站在舞台上）
+      ctx.strokeStyle = 'rgba(9,14,24,0.95)';
+      ctx.lineWidth = Math.max(1.6, 2.4 * sc);
+      ctx.beginPath();
+      ctx.moveTo(x - hw * 0.38, botY); ctx.lineTo(x - hw * 0.42, botY + 11 * sc);
+      ctx.moveTo(x + hw * 0.38, botY); ctx.lineTo(x + hw * 0.42, botY + 11 * sc);
+      ctx.stroke();
+    },
+
+    draw: function (ctx, t, ni, k, pal) {
+      var yr = parseInt(String(STAGES[ni][0]), 10) || 1840;
+      var prog = Math.max(0, Math.min(1, (yr - 1840) / (2026 - 1840)));
+      var visible = Math.max(20, Math.floor(22 + prog * (this.members.length - 22)));
+      var baseY = H * 0.735;
+      var cx = W * 0.52;
+
+      ctx.globalCompositeOperation = 'source-over';
+      for (var tier = 3; tier >= 0; tier--) {
+        var sc = 1.16 - tier * 0.21;
+        var ty = baseY - tier * (H * 0.038);
+        var tw = W * (0.50 + tier * 0.12);
+        var al = (0.94 - tier * 0.17) * k;
+        if (al <= 0.03) continue;
+        for (var i = 0; i < visible; i++) {
+          var m = this.members[i];
+          if (m.tier !== tier) continue;
+          var x = cx + m.spread * tw;
+          var isArmy = (yr >= 1927 && yr <= 1955) ? (m.seed % 3 !== 0) : (m.seed % 2 === 0);
+          var isYouth = (yr >= 1915 && yr <= 1938) || yr >= 2008;
+          ctx.globalAlpha = al;
+          this.figure(ctx, x, ty, sc, isArmy, isYouth, pal, t, m.ph);
+        }
+      }
+      // 舞台地线
+      ctx.globalAlpha = 0.18 * k;
+      ctx.strokeStyle = pal.main;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.06, baseY + 13);
+      ctx.lineTo(W * 0.94, baseY + 13);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'lighter';
+    }
+  };
+
+  // ===== 档案边框 + 四周历史肌理 =====
+  var Frame = {
+    draw: function (ctx, t, ni, k, pal) {
+      var yr = parseInt(String(STAGES[ni][0]), 10) || 1840;
+      ctx.globalCompositeOperation = 'lighter';
+
+      // 档案细边框
+      ctx.globalAlpha = 0.14 * k;
+      ctx.strokeStyle = pal.main;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(14, 14, W - 28, H - 28);
+      ctx.globalAlpha = 0.09 * k;
+      ctx.strokeRect(20, 20, W - 40, H - 40);
+
+      // 四角刻度
+      ctx.globalAlpha = 0.22 * k;
+      var c = 16;
+      var corners = [[14,14,1,1],[W-14,14,-1,1],[14,H-14,1,-1],[W-14,H-14,-1,-1]];
+      for (var i = 0; i < 4; i++) {
+        var q = corners[i];
+        ctx.beginPath();
+        ctx.moveTo(q[0], q[1] + q[3] * c);
+        ctx.lineTo(q[0], q[1]);
+        ctx.lineTo(q[0] + q[2] * c, q[1]);
+        ctx.stroke();
+      }
+
+      // 上下刻度尺
+      for (var s = 0; s < 26; s++) {
+        var xx = W * 0.10 + (s / 25) * W * 0.80;
+        var hh = (s % 5 === 0) ? 7 : 3;
+        ctx.globalAlpha = 0.12 * k;
+        ctx.beginPath();
+        ctx.moveTo(xx, 14); ctx.lineTo(xx, 14 + hh);
+        ctx.moveTo(xx, H - 14); ctx.lineTo(xx, H - 14 - hh);
+        ctx.stroke();
+      }
+
+      // 两侧纪年竖排（极淡）
+      ctx.globalAlpha = 0.10 * k;
+      ctx.font = '9px monospace';
+      ctx.save();
+      ctx.translate(24, H * 0.5);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pal.main;
+      ctx.fillText('1 8 4 0   —   2 0 2 6', 0, 0);
+      ctx.restore();
+
+      ctx.globalAlpha = 1;
+    }
+  };
+
   function frameBody(now) {
     var dt = Math.min(0.05, (now - lastT) / 1000) || 0.016;
     lastT = now;
@@ -2410,8 +2577,9 @@
     // ==== 加料层 ====
     try {
       var pkk = 1 - finalFade;
+      Frame.draw(ctx, t, ni, pkk, PALETTE[ni] || PALETTE[0]);
       if (!lowDensity) {
-        Crowd.draw(ctx, t, ni, pkk, PALETTE[ni] || PALETTE[0]);
+        Stage.draw(ctx, t, ni, pkk, PALETTE[ni] || PALETTE[0]);
         Props.draw(ctx, t, ni, pkk, PALETTE[ni] || PALETTE[0]);
       }
       Reel.draw(ctx, pkk, PALETTE[ni] || PALETTE[0]);
