@@ -649,15 +649,15 @@
     for (var i = 0; i < chars.length; i++) {
       if (chars[i] === ' ') continue;
       var ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 0.9;
-      var dist = W * (0.55 + Math.random() * 0.45);
+      var dist = W * (0.35 + Math.random() * 0.35);
       lyricChars.push({
         ch: chars[i],
         tx: startX + i * gap,
         ty: baseY,
         sx: startX + i * gap + Math.cos(ang) * dist,
         sy: baseY + Math.sin(ang) * dist,
-        t0: now + i * 85,
-        dur: 620,
+        t0: now + i * 55,
+        dur: 460,
         fs: fs
       });
     }
@@ -680,7 +680,7 @@
         var tail = 26 * (1 - u) + 6;
         var dx = (c.tx - c.sx), dy = (c.ty - c.sy);
         var len = Math.sqrt(dx*dx + dy*dy) || 1;
-        ctx.globalAlpha = 0.42 * (1 - u * 0.6);
+        ctx.globalAlpha = 0.26 * (1 - u * 0.6);
         ctx.strokeStyle = 'rgba(255,228,186,0.9)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -689,7 +689,7 @@
         ctx.stroke();
       }
 
-      ctx.globalAlpha = u < 1 ? 0.55 + 0.35 * u : 0.92;
+      ctx.globalAlpha = u < 1 ? 0.30 + 0.55 * u : 0.92;
       ctx.fillStyle = 'rgba(255,242,214,1)';
       ctx.shadowColor = 'rgba(255,205,140,0.75)';
       ctx.shadowBlur = u < 1 ? 14 : 8;
