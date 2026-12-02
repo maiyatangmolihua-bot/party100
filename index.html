@@ -27,6 +27,14 @@
   #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(255,215,160,.5),var(--gold));
     box-shadow:0 0 12px rgba(255,205,140,.7)}
 
+  #rail{position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:4;
+    display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:none}
+  #rail i{display:block;width:12px;height:1px;background:rgba(190,215,250,.18);transition:all .35s}
+  #rail i.on{width:26px;background:var(--gold);box-shadow:0 0 10px rgba(255,205,140,.8)}
+  #rail i.seen{background:rgba(190,215,250,.38)}
+  #railyear{position:fixed;right:4px;top:calc(50% + 84px);z-index:4;font:10px/1 "Songti SC",serif;
+    color:rgba(255,215,160,.55);letter-spacing:.1em;pointer-events:none}
+
   #ctrl{position:fixed;right:14px;bottom:3.2vh;z-index:5;display:flex;gap:8px;
     font:11px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.14em}
   #ctrl span{cursor:pointer;color:rgba(220,232,250,.55);padding:7px 11px;border-radius:999px;
@@ -62,6 +70,8 @@
 
 <div id="sub"><p class="year" id="s-year">1921</p><p class="line" id="s-line">一叶红船，从南湖启航</p></div>
 
+<div id="rail"></div>
+<div id="railyear">1921</div>
 <div id="ctrl"><span id="btn-pause">暂停</span><span id="btn-replay">重播</span></div>
 <div id="aigc"><b>AI 辅助生成</b> · 生成式人工智能参与意象与文案创作</div>
 
@@ -449,6 +459,9 @@
   var audio = null, hasAudio = false;
   var lastStage = -1, lastLine = -1;
   var lastBloom = 0;
+  var bgPts = [], auxPts = [], shots = [], fillPts = [], nebula = [];
+  var introT = 0;
+  var slowFrames = 0, degraded = false;
   var spriteCool = null, spriteWarm = null;
   var MO = STAGES.length;
   window.__seek = function (sec) { progress = Math.max(0, Math.min(1, sec / totalSec)); };
@@ -497,6 +510,67 @@
         warm: Math.random() < 0.35
       });
     }
+    // 背景星尘（多层视差）
+    bgPts.length = 0;
+    var BG_N = W < 520 ? 900 : 1500;
+    for (var b = 0; b < BG_N; b++) {
+      bgPts.push({
+        x: Math.random() * W, y: Math.random() * H,
+        z: 0.15 + Math.random() * 0.85,
+        s: 0.4 + Math.random() * 1.4,
+        a: 0.05 + Math.random() * 0.30,
+        ph: Math.random() * 6.283,
+        hue: Math.random() < 0.30 ? 1 : 0
+      });
+    }
+
+    // 形状内部填充（让图形“实”起来）
+    fillPts.length = 0;
+    var FILL_N = W < 520 ? 900 : 1500;
+    for (var fp = 0; fp < FILL_N; fp++) {
+      fillPts.push({
+        a: Math.random(), b: Math.random(), k: 0.35 + Math.random() * 0.55,
+        s: 0.4 + Math.random() * 1.0,
+        al: 0.10 + Math.random() * 0.30,
+        ph: Math.random() * 6.283,
+        warm: Math.random() < 0.4
+      });
+    }
+
+    // 星云团（大而极淡的色块，制造“信息量”）
+    nebula.length = 0;
+    for (var nb = 0; nb < 7; nb++) {
+      nebula.push({
+        x: Math.random() * W, y: H * (0.15 + Math.random() * 0.6),
+        r: Math.min(W, H) * (0.22 + Math.random() * 0.35),
+        a: 0.030 + Math.random() * 0.045,
+        warm: Math.random() < 0.5,
+        vx: (Math.random() - 0.5) * 4,
+        ph: Math.random() * 6.283
+      });
+    }
+
+    // 副光绳（细、暗、相位错开，让主绳显得是一束）
+    auxPts.length = 0;
+    var AUX_N = W < 520 ? 1600 : 2400;
+    for (var q = 0; q < AUX_N; q++) {
+      auxPts.push({
+        u: Math.random(),
+        off: (q % 2 === 0 ? 1 : -1) * (0.010 + Math.random() * 0.030),
+        amp: 4 + Math.random() * 16,
+        ph: Math.random() * 6.283,
+        s: 0.4 + Math.random() * 0.9,
+        a: 0.16 + Math.random() * 0.34,
+        warm: Math.random() < 0.5
+      });
+    }
+
+    // 流星
+    shots.length = 0;
+    for (var sh2 = 0; sh2 < 10; sh2++) {
+      shots.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0, len: 0 });
+    }
+
     camX = Math.min(camX, L - W);
     targetCam = camX;
   }
@@ -527,12 +601,27 @@
     return Math.max(0, Math.min(MO - 1, idx));
   }
 
+  var railEl = document.getElementById('rail');
+  var railYear = document.getElementById('railyear');
+  var railItems = [];
+  (function buildRail() {
+    for (var i = 0; i < STAGES.length; i++) {
+      var it = document.createElement('i');
+      railEl.appendChild(it);
+      railItems.push(it);
+    }
+  })();
+
   function updateHUD() {
     var i = curStage();
     if (i !== lastStage) {
       lastStage = i;
       sYear.textContent = STAGES[i][0];
       sLine.textContent = STAGES[i][1];
+      railYear.textContent = STAGES[i][0];
+      for (var ri = 0; ri < railItems.length; ri++) {
+        railItems[ri].className = ri === i ? 'on' : (ri < i ? 'seen' : '');
+      }
     }
     barFill.style.width = (progress * 100).toFixed(2) + '%';
     if (progress >= 0.995 && !finished) {
@@ -710,6 +799,112 @@
 
     ctx.globalCompositeOperation = 'lighter';
 
+    // ---- 星云团（先铺最底层）----
+    for (var ni2 = 0; ni2 < nebula.length; ni2++) {
+      var nb2 = nebula[ni2];
+      nb2.x += nb2.vx * dt;
+      if (nb2.x < -nb2.r) nb2.x = W + nb2.r;
+      if (nb2.x > W + nb2.r) nb2.x = -nb2.r;
+      var ng = ctx.createRadialGradient(nb2.x, nb2.y, 0, nb2.x, nb2.y, nb2.r);
+      var na = nb2.a * (0.7 + 0.3 * Math.sin(t * 0.4 + nb2.ph));
+      ng.addColorStop(0, nb2.warm ? 'rgba(255,190,130,' + na.toFixed(3) + ')' : 'rgba(140,180,255,' + na.toFixed(3) + ')');
+      ng.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = ng;
+      ctx.fillRect(nb2.x - nb2.r, nb2.y - nb2.r, nb2.r * 2, nb2.r * 2);
+    }
+
+    // ---- 背景星尘（视差 + 呼吸）----
+    var par = camX * 0.06;
+    for (var bi = 0; bi < bgPts.length; bi++) {
+      var bg = bgPts[bi];
+      var bx = ((bg.x - par * bg.z) % W + W) % W;
+      var by = bg.y + Math.sin(t * 0.6 + bg.ph) * 6 * bg.z;
+      var ba = bg.a * (0.45 + 0.55 * Math.sin(t * 1.1 + bg.ph)) * (1 - bloom * 0.25);
+      ctx.globalAlpha = Math.max(0, Math.min(0.85, ba));
+      ctx.fillStyle = bg.hue ? 'rgba(255,214,150,1)' : 'rgba(206,226,255,1)';
+      var bs = bg.s * (1.6 + bg.z);
+      ctx.fillRect(bx, by, bs, bs);
+    }
+
+    // ---- 副光绳（两股，错相）----
+    for (var ai = 0; ai < auxPts.length; ai++) {
+      var ap = auxPts[ai];
+      var awx = ap.u * L;
+      var awy = ropeY(awx) + Math.sin(awx * 0.004 + ap.ph + t * 0.7) * ap.amp + ap.off * H * 0.35;
+      var asx = awx - camX;
+      if (asx < -40 || asx > W + 40) continue;
+      var aedge = Math.min(1, (asx + 40) / 120) * Math.min(1, (W + 40 - asx) / 120);
+      ctx.globalAlpha = Math.max(0, Math.min(0.7, ap.a * aedge * (1 - bloom * 0.6)));
+      var asz = ap.s * 2.0;
+      ctx.drawImage(ap.warm ? spriteWarm : spriteCool, asx - asz / 2, awy - asz / 2, asz, asz);
+    }
+
+    // ---- 流星（随机刷新）----
+    for (var si = 0; si < shots.length; si++) {
+      var sp = shots[si];
+      if (sp.life <= 0) {
+        if (Math.random() < 0.012) {
+          sp.x = Math.random() * W * 1.2 - W * 0.1;
+          sp.y = Math.random() * H * 0.5;
+          var ang2 = 0.35 + Math.random() * 0.35;
+          var spd = 380 + Math.random() * 420;
+          sp.vx = Math.cos(ang2) * spd;
+          sp.vy = Math.sin(ang2) * spd;
+          sp.life = 1.2 + Math.random() * 0.8;
+          sp.len = 60 + Math.random() * 90;
+        } else continue;
+      }
+      sp.life -= dt;
+      sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+      var grad = ctx.createLinearGradient(sp.x, sp.y, sp.x - sp.vx * 0.045, sp.y - sp.vy * 0.045);
+      grad.addColorStop(0, 'rgba(255,245,220,' + (0.5 * Math.min(1, sp.life)).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(255,245,220,0)');
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(sp.x, sp.y);
+      ctx.lineTo(sp.x - sp.vx * 0.045, sp.y - sp.vy * 0.045);
+      ctx.stroke();
+    }
+
+    // ---- 节点光晕（成形时的一圈扩散光点）----
+    if (bloom > 0.25) {
+      var hc2 = Math.min(W * 0.72, H * 0.52);
+      for (var hj = 0; hj < 60; hj++) {
+        var ha2 = (hj / 60) * 6.283 - t * 0.30;
+        ctx.globalAlpha = Math.max(0, 0.12 * bloom);
+        ctx.drawImage(spriteCool, W / 2 + Math.cos(ha2) * hc2 - 1.5, H * 0.40 + Math.sin(ha2) * hc2 * 0.9 - 1.5, 3, 3);
+      }
+      var hc = Math.min(W * 0.62, H * 0.42);
+      var hy = H * 0.40;
+      var hk = (1 - bloom) * 1.4;
+      for (var hi = 0; hi < 90; hi++) {
+        var ha = (hi / 90) * 6.283 + t * 0.5;
+        var hr = hc * (0.55 + hk);
+        ctx.globalAlpha = Math.max(0, 0.22 * bloom * (1 - hk));
+        ctx.drawImage(spriteWarm, W / 2 + Math.cos(ha) * hr - 2, hy + Math.sin(ha) * hr * 0.85 - 2, 4, 4);
+      }
+    }
+
+    // ---- 浮动年份残影（前后节点，制造纵深）----
+    var ghost = [
+      { k: -2, a: 0.10 }, { k: -1, a: 0.16 }, { k: 1, a: 0.16 }, { k: 2, a: 0.10 }
+    ];
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (var gi = 0; gi < ghost.length; gi++) {
+      var gidx = ni + ghost[gi].k;
+      if (gidx < 0 || gidx >= STAGES.length) continue;
+      var gx = W * (0.5 + ghost[gi].k * 0.32);
+      var gy = H * 0.40 + ghost[gi].k * 26;
+      ctx.font = (W * 0.085) + 'px "Songti SC","STSong",serif';
+      ctx.globalAlpha = ghost[gi].a * (0.6 + 0.4 * Math.sin(t * 0.9 + gi));
+      ctx.fillStyle = 'rgba(210,228,255,1)';
+      ctx.fillText(STAGES[gidx][0], gx, gy);
+    }
+
     // ---- 绳层 ----
     var ropeAlpha = 1 - bloom * 0.82;
     if (ropeAlpha > 0.02) {
@@ -754,10 +949,32 @@
         ctx.globalAlpha = Math.max(0, Math.min(0.95, a2));
         ctx.drawImage(s.warm ? spriteWarm : spriteCool, tx + jitter - sz2/2, ty + jitter - sz2/2, sz2, sz2);
       }
+
+      // 图形内部的散点，让轮廓里也发光
+      for (var f2 = 0; f2 < fillPts.length; f2++) {
+        var fq = fillPts[f2];
+        var pa = sh[(f2 * 7) % sh.length];
+        var pb = sh[(f2 * 13 + 5) % sh.length];
+        var mx = pa[0] + (pb[0] - pa[0]) * fq.a;
+        var my = pa[1] + (pb[1] - pa[1]) * fq.b;
+        var fx = W * 0.5 + (mx * fq.k) * scale + (Math.random() - 0.5) * 2;
+        var fy = cy + (my * fq.k) * scale + (Math.random() - 0.5) * 2;
+        ctx.globalAlpha = Math.max(0, Math.min(0.8, fq.al * bloom * (0.6 + 0.4 * Math.sin(t * 2 + fq.ph))));
+        var fsz = fq.s * 2.2;
+        ctx.drawImage(fq.warm ? spriteWarm : spriteCool, fx - fsz/2, fy - fsz/2, fsz, fsz);
+      }
     }
 
     drawLyrics(performance.now());
     updateHUD();
+
+    // 自适应：连续慢帧就减半副绳与背景
+    if (dt > 0.024) { slowFrames++; } else if (slowFrames > 0) { slowFrames--; }
+    if (!degraded && slowFrames > 45) {
+      degraded = true;
+      auxPts.length = Math.floor(auxPts.length * 0.5);
+      bgPts.length = Math.floor(bgPts.length * 0.6);
+    }
 
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
