@@ -2,13 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04060b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ffd79a'/%3E%3C/svg%3E">
+<meta property="og:title" content="光点里的百年">
+<meta property="og:description" content="从 1840 到 2026，31 个节点的中国近现代史">
+<meta property="og:type" content="website">
 <meta name="description" content="光点里的百年——从一叶红船到万家灯火">
 <meta name="ai-generated" content="true">
 <meta name="ai-model" content="DeepSeek">
 <meta name="ai-content-declaration" content="AIGC;AI-assisted;model=DeepSeek">
-<title>光点里的百年 · 绳</title>
+<title>光点里的百年</title>
 <style>
   :root{ --ink:#04060b; --white:#f4f7ff; --gold:#ffd79a; --dim:rgba(232,240,255,.5); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -23,10 +27,10 @@
   #sub .line{font-size:clamp(14px,4vw,22px);letter-spacing:.08em;margin:0;line-height:1.6;
     color:rgba(232,240,255,.75)}
 
-  #note{position:fixed;left:18px;top:7vh;z-index:4;max-width:56vw;pointer-events:none;
+  #note{position:fixed;left:18px;top:7vh;z-index:4;max-width:64vw;pointer-events:none;
     padding-left:10px;border-left:1px solid rgba(255,215,160,.35);transition:opacity .5s}
-  #note .ny{font:12px/1 "Songti SC",serif;letter-spacing:.22em;color:rgba(255,215,160,.85);margin:0 0 8px}
-  #note .nt{font:11.5px/1.85 "Songti SC",serif;letter-spacing:.06em;color:rgba(214,230,252,.55);margin:0}
+  #note .ny{font:14px/1 "Songti SC",serif;letter-spacing:.20em;color:rgba(255,222,175,.95);margin:0 0 9px}
+  #note .nt{font:13.5px/1.8 "Songti SC",serif;letter-spacing:.04em;color:rgba(226,238,255,.82);margin:0}
 
   #bar{position:fixed;left:0;right:0;top:0;height:2px;z-index:5;background:rgba(255,255,255,.06)}
   #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(255,215,160,.5),var(--gold));
@@ -84,6 +88,7 @@
 <div id="ctrl"><span id="btn-pause">暂停</span><span id="btn-replay">重播</span></div>
 <div id="aigc"><b>AI 辅助生成</b> · 生成式人工智能参与意象与文案创作</div>
 
+<noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#04060b;color:#e8f0ff;font:14px/1.9 serif;padding:24px;text-align:center">本页为动画作品，需要启用 JavaScript。<br>文字稿与史料出处见 README。</div></noscript>
 <div id="start">
   <h1>光点里的百年</h1>
   <p>从一叶红船到万家灯火</p>
@@ -103,37 +108,37 @@
   var t0 = performance.now();
 
   var STAGES = [
-    ["1840", "海上的炮声，敲开了一个旧时代", "鸦片战争", "warship"],
-    ["1911", "武昌城头，枪响旗起", "辛亥革命", "flag"],
-    ["1915", "一支笔，写下新青年", "新文化运动", "pen"],
-    ["1919", "五四的火，照亮青年的脸", "五四运动", "torch"],
-    ["1921","一叶红船，从南湖启航","中国共产党第一次全国代表大会","boat"],
-    ["1922","第一次把信仰写进纲领","中共二大，提出反帝反封建的民主革命纲领","book"],
-    ["1927","枪声划破长夜","南昌起义，人民军队诞生","rifle"],
-    ["1928","星星之火，可以燎原","井冈山革命根据地","mountain"],
-    ["1934","两万五千里，走出自己的路","红军长征","route"],
-    ["1935","在最危急的关头，把方向校准","遵义会议","table"],
-    ["1937","把血肉筑成新的长城","全民族抗战","wall"],
-    ["1945","山河光复，万家团圆","抗日战争胜利","vshape"],
-    ["1949","天安门城楼上的宣告","中华人民共和国成立","gate"],
-    ["1953","把工业的骨架立起来","第一个五年计划","factory"],
-    ["1964","戈壁深处，一声巨响","第一颗原子弹爆炸成功","mushroom"],
-    ["1971","世界的大厅里，有了中国的声音","恢复联合国合法席位","globe"],
-    ["1978","春天的故事","改革开放","city"],
-    ["1997","回家了","香港回归祖国","crane"],
-    ["2001","走向更大的市场","加入世界贸易组织","globeplus"],
-    ["2008","同一个世界，同一个梦想","北京奥运会","rings"],
-    ["2012","新时代，新征程","党的十八大以来","star"],
-    ["2013","连着远方","共建“一带一路”倡议","route2"],
-    ["2018","一桥连三地","港珠澳大桥通车","bridge"],
-    ["2020","小康路上，一个都不能少","脱贫攻坚战取得全面胜利","house"],
-    ["2020","白衣为甲，逆行出征","抗击新冠疫情","cross"],
-    ["2021","百年恰是风华正茂","中国共产党成立一百周年","hundred"],
-    ["2022","擘画新程","党的二十大","colonnade"],
-    ["2022","天宫巡天","中国空间站建成","station"],
-    ["2024","向新而行","发展新质生产力","chip"],
-    ["2026","十五五开局，白衣执甲","从历史走进病房","steth"],
-    ["1949—2022","党旗下的每一步","中国共产党 · 领航","emblem"],
+    ["1840", "鸦片战争", "1840—1842 年，第一次鸦片战争", "warship"],
+    ["1911", "辛亥革命", "1911 年 10 月 10 日，武昌起义", "flag"],
+    ["1915", "新文化运动", "1915 年 9 月，《青年杂志》创刊", "pen"],
+    ["1919", "五四运动", "1919 年 5 月 4 日，北京学生游行", "torch"],
+    ["1921", "中国共产党第一次全国代表大会", "1921 年 7 月，上海石库门；最后一天转到浙江嘉兴南湖的船上", "boat"],
+    ["1922", "中共二大", "1922 年 7 月，提出反帝反封建的民主革命纲领，制定第一部党章", "book"],
+    ["1927", "南昌起义", "1927 年 8 月 1 日", "rifle"],
+    ["1928", "井冈山会师", "1928 年 4 月，朱德、毛泽东部队在井冈山会师", "mountain"],
+    ["1934", "红军长征", "1934 年 10 月出发，1936 年 10 月三大主力会师", "route"],
+    ["1935", "遵义会议", "1935 年 1 月，纠正“左”倾教条主义在军事和组织上的错误，确立毛泽东同志在党中央和红军的领导地位", "table"],
+    ["1937", "全民族抗战", "1937 年 7 月 7 日，卢沟桥事变", "wall"],
+    ["1945", "抗日战争胜利", "1945 年 9 月 2 日日本签署投降书，9 月 3 日为胜利纪念日", "vshape"],
+    ["1949", "开国大典", "1949 年 10 月 1 日，中华人民共和国成立", "gate"],
+    ["1953", "第一个五年计划", "1953 年起实施", "factory"],
+    ["1964", "第一颗原子弹", "1964 年 10 月 16 日", "mushroom"],
+    ["1971", "恢复联合国合法席位", "1971 年 10 月 25 日", "globe"],
+    ["1978", "改革开放", "1978 年 12 月，十一届三中全会", "city"],
+    ["1997", "香港回归", "1997 年 7 月 1 日", "crane"],
+    ["2001", "加入世界贸易组织", "2001 年 12 月 11 日", "globeplus"],
+    ["2008", "北京奥运会", "2008 年 8 月 8 日", "rings"],
+    ["2012", "中国特色社会主义进入新时代", "2012 年 11 月，党的十八大", "star"],
+    ["2013", "共建“一带一路”倡议", "2013 年 9—10 月提出", "route2"],
+    ["2018", "港珠澳大桥", "2018 年 10 月 24 日通车", "bridge"],
+    ["2020", "脱贫攻坚", "2020 年底，现行标准下农村贫困人口全部脱贫", "house"],
+    ["2020", "抗击新冠疫情", "2020 年初", "mask"],
+    ["2021", "建党一百周年", "2021 年 7 月 1 日", "hundred"],
+    ["2022", "党的二十大", "2022 年 10 月", "colonnade"],
+    ["2022", "中国空间站", "2022 年底全面建成", "station"],
+    ["2024", "新质生产力", "2023 年 9 月首次提出，2024 年系统阐述", "chip"],
+    ["2026", "“十五五”开局", "2026 年", "steth"],
+    ["党徽", "中国共产党", "中国共产党党徽", "emblem"]
   ];
   var LYRICS = [
     ["嘲笑谁恃美扬威", 23.65, 29.65],
@@ -168,69 +173,71 @@
     ["烟波里成灰 也去得完美", 218.66, 226.00]
   ];
   var NOTES = [
-    ["1840", "6 月，英国舰队抵达广东海面"],
-    ["1911", "10 月 10 日，武昌起义"],
-    ["1915", "《青年杂志》创刊，新文化运动兴起"],
-    ["1919", "5 月 4 日，北京学生走上街头"],
-    ["1921", "上海石库门里开会，最后一天转到嘉兴南湖的船上"],
-    ["1922", "提出反帝反封建的民主革命纲领"],
-    ["1927", "8 月 1 日，南昌城头的枪声"],
-    ["1928", "井冈山会师，农村包围城市"],
-    ["1934", "10 月出发，两年后三大主力会师"],
-    ["1935", "长征途中，遵义会议纠正军事路线"],
-    ["1937", "七七事变后，全民族抗战开始"],
-    ["1945", "8 月 15 日，日本宣布无条件投降"],
-    ["1949", "10 月 1 日，天安门城楼上的宣告"],
-    ["1953", "第一个五年计划开始实施"],
-    ["1964", "10 月 16 日，罗布泊上一声巨响"],
-    ["1971", "10 月 25 日，恢复联合国合法席位"],
-    ["1978", "十一届三中全会，改革开放"],
-    ["1997", "7 月 1 日，香港回归祖国"],
-    ["2001", "12 月 11 日，正式加入世界贸易组织"],
-    ["2008", "8 月 8 日，北京奥运会开幕"],
-    ["2012", "党的十八大，进入新时代"],
-    ["2013", "共建“一带一路”倡议提出"],
-    ["2018", "10 月 24 日，港珠澳大桥通车"],
-    ["2020", "现行标准下农村贫困人口全部脱贫"],
-    ["2020", "武汉封城，全国驰援"],
-    ["2021", "7 月 1 日，建党一百周年"],
-    ["2022", "10 月，党的二十大召开"],
-    ["2022", "中国空间站全面建成"],
-    ["2024", "提出发展新质生产力"],
-    ["2026", "“十五五”开局之年"],
-    ["1949", "从一叶红船到万家灯火"]
+    ["1840", "1840—1842 年，第一次鸦片战争"],
+    ["1911", "1911 年 10 月 10 日，武昌起义"],
+    ["1915", "1915 年 9 月，《青年杂志》创刊"],
+    ["1919", "1919 年 5 月 4 日，北京学生游行"],
+    ["1921", "1921 年 7 月，上海石库门；最后一天转到浙江嘉兴南湖的船上"],
+    ["1922", "1922 年 7 月，提出反帝反封建的民主革命纲领，制定第一部党章"],
+    ["1927", "1927 年 8 月 1 日"],
+    ["1928", "1928 年 4 月，朱德、毛泽东部队在井冈山会师"],
+    ["1934", "1934 年 10 月出发，1936 年 10 月三大主力会师"],
+    ["1935", "1935 年 1 月，纠正“左”倾教条主义在军事和组织上的错误，确立毛泽东同志在党中央和红军的领导地位"],
+    ["1937", "1937 年 7 月 7 日，卢沟桥事变"],
+    ["1945", "1945 年 9 月 2 日日本签署投降书，9 月 3 日为胜利纪念日"],
+    ["1949", "1949 年 10 月 1 日，中华人民共和国成立"],
+    ["1953", "1953 年起实施"],
+    ["1964", "1964 年 10 月 16 日"],
+    ["1971", "1971 年 10 月 25 日"],
+    ["1978", "1978 年 12 月，十一届三中全会"],
+    ["1997", "1997 年 7 月 1 日"],
+    ["2001", "2001 年 12 月 11 日"],
+    ["2008", "2008 年 8 月 8 日"],
+    ["2012", "2012 年 11 月，党的十八大"],
+    ["2013", "2013 年 9—10 月提出"],
+    ["2018", "2018 年 10 月 24 日通车"],
+    ["2020", "2020 年底，现行标准下农村贫困人口全部脱贫"],
+    ["2020", "2020 年初"],
+    ["2021", "2021 年 7 月 1 日"],
+    ["2022", "2022 年 10 月"],
+    ["2022", "2022 年底全面建成"],
+    ["2024", "2023 年 9 月首次提出，2024 年系统阐述"],
+    ["2026", "2026 年"],
+    ["党徽", "中国共产党党徽"]
   ];
 
   var TIMELINE = [
     [0.00, 0],
-    [5.20, 1],
-    [10.40, 2],
-    [15.80, 3],
-    [34.50, 5],
-    [46.25, 6],
-    [56.84, 8],
-    [62.44, 9],
-    [67.90, 10],
-    [73.39, 11],
-    [84.41, 12],
-    [89.87, 13],
-    [95.37, 14],
-    [100.94, 15],
-    [106.90, 16],
-    [113.39, 17],
-    [135.31, 18],
-    [141.24, 19],
-    [146.24, 20],
-    [151.66, 30],
-    [157.41, 21],
-    [162.87, 22],
-    [168.13, 24],
-    [173.97, 25],
-    [179.26, 26],
-    [184.94, 27],
-    [190.46, 28],
-    [196.44, 29],
-    [202.02, 29]
+    [5.00, 1],
+    [10.00, 2],
+    [15.00, 3],
+    [21.00, 4],
+    [31.00, 5],
+    [36.00, 6],
+    [42.00, 7],
+    [47.00, 8],
+    [53.00, 9],
+    [58.00, 10],
+    [64.00, 11],
+    [69.00, 12],
+    [77.00, 13],
+    [83.00, 14],
+    [89.00, 15],
+    [94.00, 16],
+    [101.00, 17],
+    [106.00, 18],
+    [111.00, 19],
+    [116.00, 20],
+    [122.00, 21],
+    [127.00, 22],
+    [132.00, 23],
+    [138.00, 24],
+    [143.00, 25],
+    [148.00, 26],
+    [154.00, 27],
+    [159.00, 28],
+    [164.00, 29],
+    [170.00, 30]
   ];
 
   function build(fn) {
@@ -526,6 +533,47 @@
      .b(0.16,-0.10,0.22,-0.26,0.10,-0.34,0,-0.46,12);
   });
 
+
+  SH.emblem = (function () {
+    // 用解析区域做掩膜采样：镰刀=圆环扇形，镰柄/锤柄/锤头=定向矩形
+    var N = 150, cells = [];
+    function inAnnulus(x, y) {
+      var dx = x - 0.03, dy = y - 0.13;
+      var r = Math.sqrt(dx * dx + dy * dy);
+      var a = Math.atan2(dy, dx);
+      if (a < 0) a += Math.PI * 2;
+      if (a < 0.16 || a > 3.05) return false;
+      var k = (a - 0.16) / (3.05 - 0.16);
+      var rOut = 0.50 - 0.05 * k;              // 刀背渐收
+      var rIn = 0.30 + 0.09 * k;               // 刀刃渐薄
+      return r <= rOut && r >= rIn;
+    }
+    function inRect(x, y, cx, cy, w, h, ang) {
+      var ca = Math.cos(-ang), sa = Math.sin(-ang);
+      var dx = x - cx, dy = y - cy;
+      var rx = dx * ca - dy * sa, ry = dx * sa + dy * ca;
+      return Math.abs(rx) <= w / 2 && Math.abs(ry) <= h / 2;
+    }
+    for (var gy = 0; gy < N; gy++) {
+      for (var gx = 0; gx < N; gx++) {
+        var x = (gx / (N - 1) - 0.5) * 1.06;
+        var y = (gy / (N - 1) - 0.5) * 1.06;
+        var hit = inAnnulus(x, y)
+          || inRect(x, y, 0.40, 0.34, 0.30, 0.115, -0.62)     // 镰柄
+          || inRect(x, y, 0.50, 0.44, 0.13, 0.16, -0.62)      // 镰柄尾
+          || inRect(x, y, 0.03, 0.02, 0.62, 0.085, -0.72)     // 锤柄
+          || inRect(x, y, -0.27, -0.31, 0.40, 0.17, -0.72);   // 锤头
+        if (hit) cells.push([x, y]);
+      }
+    }
+    // 打散顺序，避免按行扫描出现条纹
+    for (var s = cells.length - 1; s > 0; s--) {
+      var j = Math.floor(Math.random() * (s + 1));
+      var tmp = cells[s]; cells[s] = cells[j]; cells[j] = tmp;
+    }
+    return cells;
+  })();
+
   SH.scatter = (function () {
     var pts = [];
     for (var i = 0; i < 320; i++) {
@@ -544,7 +592,9 @@
   var L = 1, camX = 0, targetCam = 0;
   var progress = 0;            // 0..1，由音频或时钟推进
   var playing = false, paused = false, finished = false;
-  var totalSec = 239;          // 歌曲长度（无音频时按时钟走）
+  var FINAL_AT = 0.982;
+  var finalFade = 0;
+  var totalSec = 180.00;          // 歌曲长度（无音频时按时钟走）
   var audio = null, hasAudio = false;
   var lastStage = -1, lastLine = -1;
   var lastBloom = 0;
@@ -554,6 +604,11 @@
   var spriteCool = null, spriteWarm = null;
   var MO = STAGES.length;
   window.__seek = function (sec) { progress = Math.max(0, Math.min(1, sec / totalSec)); };
+
+  function hash1(n) {
+    var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
 
   function mkSprite(rgb) {
     var d = 64, c = document.createElement('canvas');
@@ -716,10 +771,17 @@
       }
     }
     barFill.style.width = (progress * 100).toFixed(2) + '%';
-    if (progress >= 0.995 && !finished) {
+    if (finished && finalFade < 1) finalFade = Math.min(1, finalFade + 0.014);
+    if (progress >= FINAL_AT && !finished) {
       finished = true;
       finalEl.classList.add('show');
       subEl.style.opacity = '0';
+      var ne = document.getElementById('note'); if (ne) ne.style.opacity = '0';
+      var ae = document.getElementById('aigc'); if (ae) ae.style.display = 'none';
+      var re2 = document.getElementById('rail'); if (re2) re2.style.opacity = '0';
+      var ry2 = document.getElementById('railyear'); if (ry2) ry2.style.opacity = '0';
+      linePool.length = 0;
+      if (audio && !audio.paused) { try { audio.pause(); } catch (e) {} }
     }
   }
 
@@ -848,11 +910,7 @@
     var t = (now - t0) / 1000;
 
     if (playing && !paused && !finished && !dragging) {
-      if (hasAudio && audio && !audio.paused && audio.duration) {
-        progress = Math.min(1, audio.currentTime / audio.duration);
-      } else {
-        progress = Math.min(1, progress + dt / totalSec);
-      }
+      progress = Math.min(1, progress + dt / totalSec);
     }
 
     // 镜头跟着进度
@@ -880,10 +938,6 @@
     var li = -1;
     for (var q = 0; q < LYRICS.length; q++) {
       if (sec >= LYRICS[q][1] && sec < LYRICS[q][2]) { li = q; break; }
-    }
-    if (li !== activeLine) {
-      activeLine = li;
-      if (li >= 0) spawnLine(li);
     }
 
 
@@ -965,11 +1019,11 @@
     }
 
     // ---- 节点光晕（成形时的一圈扩散光点）----
-    if (bloom > 0.25) {
+    if (bloomK > 0.25) {
       var hc2 = Math.min(W * 0.72, H * 0.52);
       for (var hj = 0; hj < 60; hj++) {
         var ha2 = (hj / 60) * 6.283 - t * 0.30;
-        ctx.globalAlpha = Math.max(0, 0.12 * bloom);
+        ctx.globalAlpha = Math.max(0, 0.12 * bloomK);
         ctx.drawImage(spriteCool, W / 2 + Math.cos(ha2) * hc2 - 1.5, H * 0.40 + Math.sin(ha2) * hc2 * 0.9 - 1.5, 3, 3);
       }
       var hc = Math.min(W * 0.62, H * 0.42);
@@ -978,12 +1032,13 @@
       for (var hi = 0; hi < 90; hi++) {
         var ha = (hi / 90) * 6.283 + t * 0.5;
         var hr = hc * (0.55 + hk);
-        ctx.globalAlpha = Math.max(0, 0.22 * bloom * (1 - hk));
+        ctx.globalAlpha = Math.max(0, 0.22 * bloomK * (1 - hk));
         ctx.drawImage(spriteWarm, W / 2 + Math.cos(ha) * hr - 2, hy + Math.sin(ha) * hr * 0.85 - 2, 4, 4);
       }
     }
 
-    // ---- 浮动年份残影（前后节点，制造纵深）----
+    // ---- 浮动年份残影（前后节点，制造纵深；党徽段不画）----
+    if (STAGES[ni][3] !== 'emblem') {
     var ghost = [
       { k: -2, a: 0.10 }, { k: -1, a: 0.16 }, { k: 1, a: 0.16 }, { k: 2, a: 0.10 }
     ];
@@ -992,6 +1047,7 @@
     for (var gi = 0; gi < ghost.length; gi++) {
       var gidx = ni + ghost[gi].k;
       if (gidx < 0 || gidx >= STAGES.length) continue;
+      if (String(STAGES[gidx][0]).length > 4) continue;
       var gx = W * (0.5 + ghost[gi].k * 0.32);
       var gy = H * 0.40 + ghost[gi].k * 26;
       ctx.font = (W * 0.085) + 'px "Songti SC","STSong",serif';
@@ -999,44 +1055,22 @@
       ctx.fillStyle = 'rgba(210,228,255,1)';
       ctx.fillText(STAGES[gidx][0], gx, gy);
     }
-
-    // ---- 绳层 ----
-    var ropeAlpha = 1 - bloom * 0.82;
-    if (ropeAlpha > 0.02) {
-      ctx.beginPath();
-      for (var px = -20; px <= W + 20; px += 16) {
-        var yy = ropeY(camX + px);
-        if (px <= -20) ctx.moveTo(px, yy); else ctx.lineTo(px, yy);
-      }
-      ctx.strokeStyle = 'rgba(140,180,240,' + (0.10 * ropeAlpha).toFixed(3) + ')';
-      ctx.lineWidth = 1.3; ctx.stroke();
-
-      for (var i = 0; i < ropePts.length; i++) {
-        var p = ropePts[i];
-        var wx = p.u * L, wy = ropeY(wx);
-        var ang = p.u * L * 0.035 + p.strand * 2.094;
-        wx += Math.cos(ang) * p.braid;
-        wy += Math.sin(ang) * p.braid + Math.sin(t * 1.4 + p.ph) * 1.1;
-        var sx = wx - camX;
-        if (sx < -50 || sx > W + 50) continue;
-        var edge = Math.min(1, (sx + 50) / 140) * Math.min(1, (W + 50 - sx) / 140);
-        var al = p.a * (0.55 + 0.45 * Math.sin(t * 1.5 + p.ph)) * edge * ropeAlpha;
-        var sz = p.s * (2.3 + Math.random() * 0.5);
-        ctx.globalAlpha = Math.max(0, Math.min(0.9, al));
-        ctx.drawImage(p.warm ? spriteWarm : spriteCool, sx - sz/2, wy - sz/2, sz, sz);
-      }
     }
 
     // ---- 形层 ----
-    if (bloom > 0.015) {
+    var bloomK = bloom * (1 - finalFade);
+    if (bloomK > 0.015) {
       var sh = SH[STAGES[ni][3]] || SH.star;
-      var scale = Math.min(W * 0.62, H * 0.42);
+      var scale = Math.min(W * (shapeKey2 === 'emblem' ? 0.52 : 0.62), H * 0.42);
       var cy = H * 0.40;
 
       // 每个物件的“活起来”：船在游、书在翻、其余轻摆
       var mv = { dx: 0, dy: 0, rot: 0, squash: 1, bend: 0 };
       var shapeKey = STAGES[ni][3];
-      if (shapeKey === 'boat') {
+      var shapeKey2 = shapeKey;
+      if (shapeKey === 'emblem') {
+        mv.dx = 0; mv.dy = 0; mv.rot = 0; mv.squash = 1; mv.bend = 0;
+      } else if (shapeKey === 'boat') {
         mv.dx = Math.sin(t * 0.7) * W * 0.055;
         mv.dy = Math.sin(t * 1.5) * H * 0.010;
         mv.rot = Math.sin(t * 0.55) * 0.055;
@@ -1061,8 +1095,8 @@
         var ly = pt[1] * scale + Math.sin(pt[0] * 3 + t) * mv.bend * scale;
         var tx = W * 0.5 + (lx * cosR - ly * sinR) + mv.dx;
         var ty = cy + (lx * sinR + ly * cosR) + mv.dy;
-        var jitter = (Math.random() - 0.5) * 2.2;
-        var a2 = s.a * (0.6 + 0.4 * Math.sin(t * 1.6 + s.ph)) * bloom;
+        var jitter = shapeKey === 'emblem' ? 0 : (hash1(k) - 0.5) * 1.4;
+        var a2 = s.a * (0.6 + 0.4 * Math.sin(t * 1.6 + s.ph)) * bloomK;
         var sz2 = s.s * (2.5 + Math.random() * 0.6);
         ctx.globalAlpha = Math.max(0, Math.min(0.95, a2));
         ctx.drawImage(s.warm ? spriteWarm : spriteCool, tx + jitter - sz2/2, ty + jitter - sz2/2, sz2, sz2);
@@ -1213,7 +1247,7 @@
         var ly3 = pt3[1] * scale * 0.955;
         var tx3 = W * 0.5 + (lx3 * cosR - ly3 * sinR) + mv.dx;
         var ty3 = cy + (lx3 * sinR + ly3 * cosR) + mv.dy;
-        ctx.globalAlpha = Math.max(0, Math.min(0.9, 0.55 * bloom));
+        ctx.globalAlpha = Math.max(0, Math.min(0.9, 0.55 * bloomK));
         ctx.drawImage(spriteCool, tx3 - 1.4, ty3 - 1.4, 2.8, 2.8);
       }
 
@@ -1226,13 +1260,12 @@
         var my = pa[1] + (pb[1] - pa[1]) * fq.b;
         var fx = W * 0.5 + (mx * fq.k) * scale + (Math.random() - 0.5) * 2;
         var fy = cy + (my * fq.k) * scale + (Math.random() - 0.5) * 2;
-        ctx.globalAlpha = Math.max(0, Math.min(0.8, fq.al * bloom * (0.6 + 0.4 * Math.sin(t * 2 + fq.ph))));
+        ctx.globalAlpha = Math.max(0, Math.min(0.8, fq.al * bloomK * (0.6 + 0.4 * Math.sin(t * 2 + fq.ph))));
         var fsz = fq.s * 2.2;
         ctx.drawImage(fq.warm ? spriteWarm : spriteCool, fx - fsz/2, fy - fsz/2, fsz, fsz);
       }
     }
 
-    drawLyrics(performance.now());
     updateHUD();
 
     // 自适应：连续慢帧就减半副绳与背景
