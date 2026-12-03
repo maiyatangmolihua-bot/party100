@@ -3,156 +3,690 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3e7d3">
-<meta name="description" content="红船启航 · 百年征程 —— 从一叶红船到万家灯火">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="红船启航 · 百年征程 —— 四幕连贯短片">
 <title>红船启航 · 百年征程</title>
 <style>
-  :root{
-    --paper:#f6ecd9; --paper2:#efdfc4;
-    --ink:#3a1c14; --red:#9b1c1c; --red2:#b8231f;
-    --gold:#b8892f; --gold2:#e0b95e;
-  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#f6ecd9;
     font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","STSong","SimSun",serif}
-  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+  #film{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .vignette{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.45) 100%)}
 
-  /* 纸纹与暗角 */
-  .paper-grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;
-    background-image:
-      repeating-linear-gradient(0deg, rgba(120,80,40,.035) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(90deg, rgba(120,80,40,.028) 0 1px, transparent 1px 4px);
-    mix-blend-mode:multiply}
-  .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 42%, transparent 38%, rgba(120,80,40,.20) 100%)}
-  .frame{position:fixed;inset:14px;z-index:2;pointer-events:none;
-    border:1px solid rgba(155,28,28,.22);border-radius:4px}
-  .frame:after{content:"";position:absolute;inset:6px;border:1px solid rgba(184,137,47,.28);border-radius:2px}
+  /* 片名 */
+  #brand{position:fixed;left:0;right:0;top:3.2vh;text-align:center;pointer-events:none;z-index:3;
+    opacity:.95;transition:opacity .6s}
+  #brand h1{margin:0;font-size:clamp(20px,4.6vw,32px);letter-spacing:.18em;color:#ffe9c4;
+    text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  #brand p{margin:6px 0 0;font-size:clamp(10px,2.6vw,12px);letter-spacing:.34em;color:rgba(255,233,196,.6)}
 
-  /* 标题 */
-  #title{position:fixed;top:4.2vh;left:0;right:0;z-index:3;text-align:center;pointer-events:none}
-  #title h1{margin:0;font-size:clamp(26px,6.2vw,44px);letter-spacing:.18em;color:var(--red);
-    text-shadow:0 2px 0 rgba(255,255,255,.6),0 6px 18px rgba(155,28,28,.18);font-weight:700}
-  #title .rule{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
-  #title .rule i{display:block;width:min(26vw,150px);height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-  #title .rule span{font:12px/1 "Songti SC",serif;letter-spacing:.34em;color:var(--gold)}
-  #title p{margin:10px 0 0;font-size:clamp(12px,3.2vw,14px);letter-spacing:.30em;color:rgba(58,28,20,.62)}
+  /* 字幕 */
+  #sub{position:fixed;left:0;right:0;bottom:17.5vh;z-index:4;display:flex;justify-content:center;padding:0 18px;pointer-events:none}
+  #sub div{max-width:min(820px,92vw);padding:6px 14px;border-radius:10px;
+    background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.34) 30%,rgba(0,0,0,.34) 70%,rgba(0,0,0,0) 100%);text-align:center;font-size:clamp(15px,3.9vw,21px);line-height:1.9;
+    letter-spacing:.05em;color:#fff6e2;text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.9)}
+  #sub div .hl{color:#ffd79a}
 
-  /* 底部：历史介绍 */
-  #deck{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:12px 14px 16px;
-    background:linear-gradient(180deg,rgba(246,236,217,0) 0%,rgba(246,236,217,.92) 22%,rgba(246,236,217,.98) 100%);
-    display:flex;flex-direction:column;gap:10px;align-items:center}
-  #tabs{display:flex;gap:6px;overflow-x:auto;max-width:100%;padding:2px;scrollbar-width:none}
-  #tabs::-webkit-scrollbar{display:none}
-  #tabs button{flex:0 0 auto;padding:8px 13px;border-radius:999px;cursor:pointer;
-    border:1px solid rgba(155,28,28,.28);background:rgba(255,250,240,.72);
-    color:rgba(58,28,20,.78);font:13px/1 inherit;letter-spacing:.06em;backdrop-filter:blur(4px)}
-  #tabs button.on{background:var(--red);color:#fff8ea;border-color:var(--red);box-shadow:0 6px 16px rgba(155,28,28,.28)}
-
-  #card{width:min(760px,100%);background:rgba(255,250,240,.94);border:1px solid rgba(155,28,28,.45);
-    border-radius:12px;padding:14px 18px 16px;box-shadow:0 14px 34px rgba(90,50,20,.16);
-    position:relative;overflow:hidden}
-  #card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--red),var(--gold))}
-  #card .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-  #card .yr{font-size:20px;color:var(--red);letter-spacing:.06em;font-weight:700}
-  #card .tag{font-size:12px;color:#fff8ea;background:var(--gold);padding:2px 8px;border-radius:4px;letter-spacing:.08em}
-  #card h2{margin:0;font-size:17px;letter-spacing:.06em;color:var(--ink)}
-  #card p{margin:8px 0 0;font-size:15.5px;line-height:1.85;color:rgba(58,28,20,.86);letter-spacing:.02em}
-  #card .src{margin-top:8px;font-size:12px;color:rgba(58,28,20,.48);letter-spacing:.02em}
-
-  #foot{position:fixed;left:14px;bottom:8px;z-index:3;font:11px/1.5 -apple-system,"PingFang SC",sans-serif;
-    color:rgba(58,28,20,.42);pointer-events:none}
-
-  @media (max-height:640px){
-    #title h1{font-size:clamp(22px,5vw,32px)}
-    #card p{font-size:14px;line-height:1.7}
-  }
+  /* 底部控制条 */
+  #bar{position:fixed;left:14px;right:14px;bottom:14px;z-index:5;
+    background:rgba(12,18,30,.62);border:1px solid rgba(255,233,196,.18);border-radius:12px;
+    padding:10px 12px 8px;backdrop-filter:blur(8px)}
+  #track{height:4px;border-radius:3px;background:rgba(255,255,255,.16);cursor:pointer;position:relative;margin-bottom:9px}
+  #fill{position:absolute;left:0;top:0;height:100%;border-radius:3px;width:0;
+    background:linear-gradient(90deg,#8f1d18,#c81f1a,#e0b95e)}
+  #chaps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  #chaps::-webkit-scrollbar{display:none}
+  #chaps button{flex:0 0 auto;padding:6px 10px;border-radius:8px;cursor:pointer;
+    border:1px solid rgba(255,233,196,.2);background:rgba(255,255,255,.05);color:rgba(255,246,226,.75);
+    font:12px/1 inherit;letter-spacing:.05em}
+  #chaps button.on{background:#c81f1a;border-color:#c81f1a;color:#fff}
+  #chaps .sp{flex:1 0 8px}
+  #play{padding:6px 12px;border-radius:8px;border:1px solid rgba(255,233,196,.3);
+    background:rgba(255,255,255,.08);color:#fff6e2;font:12px/1 inherit;cursor:pointer}
+  #foot{position:fixed;left:16px;bottom:74px;z-index:3;font:10px/1.4 -apple-system,"PingFang SC",sans-serif;
+    color:rgba(255,246,226,.32);pointer-events:none}
 </style>
 </head>
 <body>
-<canvas id="stage"></canvas>
-<div class="paper-grain"></div>
+<canvas id="film"></canvas>
 <div class="vignette"></div>
-<div class="frame"></div>
 
-<div id="title">
+<div id="brand">
   <h1>红船启航 · 百年征程</h1>
-  <div class="rule"><i></i><span>1921 — 2026</span><i></i></div>
-  <p>从一叶红船，到万家灯火</p>
+  <p>1921 — 2026</p>
 </div>
 
-<div id="deck">
-  <div id="tabs"></div>
-  <div id="card">
-    <div class="head">
-      <span class="yr" id="cYr">1921</span>
-      <span class="tag" id="cTag">开天辟地</span>
-      <h2 id="cTitle">南湖红船</h2>
-    </div>
-    <p id="cText">1921 年 7 月，中共一大在上海石库门开幕，最后一天转移到浙江嘉兴南湖的一艘游船上闭幕。中国革命的面貌从此焕然一新。</p>
-    <div class="src" id="cSrc">史料依据：《中国共产党简史》</div>
+<div id="sub"><div id="subText">一九二一年夏，嘉兴南湖，一条游船停在烟雨里。</div></div>
+
+<div id="bar">
+  <div id="track"><div id="fill"></div></div>
+  <div id="chaps">
+    <button data-i="0" class="on">一 · 红船</button>
+    <button data-i="1">二 · 天安门</button>
+    <button data-i="2">三 · 春潮</button>
+    <button data-i="3">四 · 灯火</button>
+    <span class="sp"></span>
+    <button id="play">暂停</button>
   </div>
 </div>
-
-<div id="foot">图形由程序绘制 · 文案由 AI 辅助、本人核对</div>
+<div id="foot">画面由程序绘制 · 文案 AI 辅助，史实经本人核对</div>
 
 <script>
 (function () {
   'use strict';
-  var cv = document.getElementById('stage');
+  var cv = document.getElementById('film');
   var ctx = cv.getContext('2d');
   var W = 0, H = 0, DPR = 1;
-  var t0 = performance.now();
 
-  // ---------- 史实卡片 ----------
-  var CHAPTERS = [
+  // ---------------- 分幕脚本 ----------------
+  var SCENES = [
     {
-      year: '1921', tag: '开天辟地', title: '南湖红船',
-      text: '1921 年 7 月，中共一大在上海石库门开幕，最后一天转移到浙江嘉兴南湖的一艘游船上闭幕。中国革命的面貌从此焕然一新。',
-      src: '史料依据：《中国共产党简史》'
+      key: 'boat', dur: 24,
+      subs: [
+        [0.4, 5.2, '一九二一年夏，<span class="hl">嘉兴南湖</span>，一条游船停在烟雨里。'],
+        [5.6, 11.0, '中共一大最后一天的会议，就在这条船上完成。'],
+        [11.4, 17.4, '船不大，篷不高，却载着一个民族<span class="hl">开天辟地</span>的起点。'],
+        [17.8, 23.6, '从石库门到南湖，中国革命的面貌从此焕然一新。']
+      ]
     },
     {
-      year: '1927—1949', tag: '浴血奋战', title: '星火燎原',
-      text: '南昌起义打响武装反抗的第一枪，井冈山点燃星星之火，长征两万五千里完成生死转折，1949 年 10 月 1 日天安门城楼上宣告新中国成立。',
-      src: '史料依据：《中国共产党简史》《中华人民共和国简史》'
+      key: 'gate', dur: 26,
+      subs: [
+        [0.4, 5.4, '一九四九年十月一日，<span class="hl">天安门</span>城楼上，宣告声传遍世界。'],
+        [5.8, 11.6, '三十万人抬起头，广场上的旗帜一片片举起来。'],
+        [12.0, 18.0, '从南昌城头的一声枪响，到井冈山的星火，到二万五千里。'],
+        [18.4, 25.4, '这一天，是无数人用命换来的<span class="hl">站起来了</span>。']
+      ]
     },
     {
-      year: '1978', tag: '改革开放', title: '春风化雨',
-      text: '十一届三中全会作出把党和国家工作中心转移到经济建设上来、实行改革开放的历史性决策，中国经济从此腾飞，社会生活发生巨大变化。',
-      src: '史料依据：《中华人民共和国简史》'
+      key: 'spring', dur: 20,
+      subs: [
+        [0.4, 5.6, '一九七八年冬，<span class="hl">十一届三中全会</span>，中国转身向前。'],
+        [6.0, 11.8, '深圳的塔吊立起来，街边的灯比从前亮得久。'],
+        [12.2, 19.4, '粮票收进抽屉，搪瓷缸端上手，日子一天天热起来。']
+      ]
     },
     {
-      year: '新时代', tag: '伟大复兴', title: '砥砺前行',
-      text: '打赢脱贫攻坚战，全面建成小康社会；嫦娥探月、天宫巡天、港珠澳大桥通车；向着第二个百年奋斗目标，继续前行。',
-      src: '史料依据：公开权威报道与年表'
+      key: 'lights', dur: 24,
+      subs: [
+        [0.4, 5.6, '二〇二一年，<span class="hl">百年</span>；脱贫攻坚，全面小康。'],
+        [6.0, 12.0, '天宫巡天，港珠澳大桥卧在海上，高铁穿过夜色。'],
+        [12.4, 18.6, '二〇二六年，“十五五”开局，新的百年刚刚起笔。'],
+        [19.0, 23.4, '城里的灯一盏一盏亮起来，其中一扇窗，是留给你的。']
+      ]
     }
   ];
-  var active = 0;
+  var TOTAL = SCENES.reduce(function (a, s) { return a + s.dur; }, 0);
+  var clock = 0, playing = true, last = 0;
 
-  var tabsEl = document.getElementById('tabs');
-  CHAPTERS.forEach(function (c, i) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = c.year + ' · ' + c.title;
-    b.className = i === 0 ? 'on' : '';
-    b.addEventListener('click', function () { setChapter(i); });
-    tabsEl.appendChild(b);
-  });
+  // ---------------- 工具 ----------------
+  function sceneAt(c) {
+    var acc = 0;
+    for (var i = 0; i < SCENES.length; i++) {
+      if (c < acc + SCENES[i].dur) return { i: i, local: c - acc, s: SCENES[i] };
+      acc += SCENES[i].dur;
+    }
+    var lastI = SCENES.length - 1;
+    return { i: lastI, local: SCENES[lastI].dur, s: SCENES[lastI] };
+  }
+  function ease(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+  function lerp(a, b, p) { return a + (b - a) * p; }
 
-  function setChapter(i) {
-    active = i;
-    var c = CHAPTERS[i];
-    document.getElementById('cYr').textContent = c.year;
-    document.getElementById('cTag').textContent = c.tag;
-    document.getElementById('cTitle').textContent = c.title;
-    document.getElementById('cText').textContent = c.text;
-    document.getElementById('cSrc').textContent = c.src;
-    var kids = tabsEl.children;
-    for (var k = 0; k < kids.length; k++) kids[k].className = (k === i ? 'on' : '');
-    glow = 1;
+  // ---------------- 第一幕：大红船 ----------------
+  function drawBoat(t) {
+    // 天色：清晨蓝灰 -> 暖
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#1b2a3a');
+    sky.addColorStop(0.42, '#3c4f57');
+    sky.addColorStop(0.68, '#8a7a5e');
+    sky.addColorStop(1, '#d8b98a');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // 远山
+    ctx.fillStyle = 'rgba(30,44,52,.55)';
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.52);
+    ctx.quadraticCurveTo(W * 0.22, H * 0.44, W * 0.46, H * 0.50);
+    ctx.quadraticCurveTo(W * 0.70, H * 0.55, W, H * 0.47);
+    ctx.lineTo(W, H * 0.62); ctx.lineTo(0, H * 0.62);
+    ctx.closePath(); ctx.fill();
+
+    var wl = H * 0.62;
+    var water = ctx.createLinearGradient(0, wl, 0, H);
+    water.addColorStop(0, 'rgba(60,78,86,.95)');
+    water.addColorStop(0.5, 'rgba(38,52,60,.98)');
+    water.addColorStop(1, 'rgba(22,32,40,1)');
+    ctx.fillStyle = water; ctx.fillRect(0, wl, W, H - wl);
+
+    // 水波
+    ctx.save();
+    for (var i = 0; i < 22; i++) {
+      var y = wl + i * (H - wl) / 22;
+      ctx.globalAlpha = 0.10 + (1 - i / 22) * 0.10;
+      ctx.strokeStyle = '#cfe0e6';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var x = 0; x <= W; x += 16) {
+        var off = Math.sin(x * 0.014 + t * 1.5 + i * 0.7) * (1.6 + i * 0.3);
+        if (x === 0) ctx.moveTo(x, y + off); else ctx.lineTo(x, y + off);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 船
+    var s = Math.min(W * 0.92, H * 0.56);
+    var cx = W * 0.5, cy = wl + s * 0.02 + Math.sin(t * 1.0) * s * 0.004;
+    drawHull(cx, cy, s, t);
+
+    // 倒影
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, cy + s * 0.09, W, s * 0.22); ctx.clip();
+    ctx.globalAlpha = 0.16; ctx.translate(0, (cy + s * 0.09) * 2); ctx.scale(1, -1);
+    drawHull(cx, cy, s, t + 1.6);
+    ctx.restore();
+    var fade = ctx.createLinearGradient(0, cy + s * 0.09, 0, cy + s * 0.31);
+    fade.addColorStop(0, 'rgba(30,44,52,0)');
+    fade.addColorStop(1, 'rgba(26,38,46,1)');
+    ctx.fillStyle = fade; ctx.fillRect(0, cy + s * 0.09, W, s * 0.24);
   }
 
-  // ---------- 尺寸 ----------
+  function drawHull(cx, cy, s, t) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+
+    // 船体（长 1.0，高 0.30，修长而有厚度）
+    var g = ctx.createLinearGradient(0, -0.18, 0, 0.16);
+    g.addColorStop(0, '#d8453a');
+    g.addColorStop(0.45, '#b3241d');
+    g.addColorStop(1, '#6d1210');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-0.52, -0.170);                       // 艏柱
+    ctx.quadraticCurveTo(-0.49, -0.03, -0.44, 0.045);
+    ctx.quadraticCurveTo(-0.05, 0.150, 0.40, 0.105);
+    ctx.quadraticCurveTo(0.475, 0.092, 0.480, 0.020);
+    ctx.lineTo(0.480, -0.090);                       // 方尾
+    ctx.lineTo(-0.45, -0.150);
+    ctx.closePath(); ctx.fill();
+
+    // 舷侧双金线
+    ctx.strokeStyle = '#e8be6e'; ctx.lineWidth = 0.011;
+    ctx.beginPath();
+    ctx.moveTo(-0.505, -0.162);
+    ctx.quadraticCurveTo(-0.05, 0.045, 0.478, -0.030);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(232,190,110,.42)'; ctx.lineWidth = 0.006;
+    ctx.beginPath();
+    ctx.moveTo(-0.44, -0.030);
+    ctx.quadraticCurveTo(-0.02, 0.118, 0.455, 0.070);
+    ctx.stroke();
+
+    // 甲板
+    ctx.fillStyle = '#7a1613';
+    ctx.beginPath();
+    ctx.moveTo(-0.45, -0.150); ctx.lineTo(0.480, -0.090);
+    ctx.lineTo(0.470, -0.132); ctx.lineTo(-0.44, -0.192);
+    ctx.closePath(); ctx.fill();
+
+    // 两段乌篷（前小后大）
+    function cabin(bx, w, h, roofH, wins) {
+      var top = -0.132 - h;
+      ctx.fillStyle = '#b02a22';
+      ctx.fillRect(bx, top, w, h);
+      ctx.strokeStyle = '#6d1210'; ctx.lineWidth = 0.008;
+      ctx.strokeRect(bx, top, w, h);
+
+      var ex = bx - 0.028, ew = w + 0.056;
+      ctx.beginPath();
+      ctx.moveTo(ex, top);
+      ctx.bezierCurveTo(ex + ew * 0.14, top - roofH * 3.2, ex + ew * 0.86, top - roofH * 3.2, ex + ew, top);
+      ctx.closePath();
+      ctx.fillStyle = '#7d1512'; ctx.fill();
+      ctx.strokeStyle = '#e8be6e'; ctx.lineWidth = 0.010; ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(232,190,110,.38)'; ctx.lineWidth = 0.006;
+      for (var b = 1; b <= 4; b++) {
+        var bxr = ex + ew * (b / 5);
+        ctx.beginPath();
+        ctx.moveTo(bxr, top);
+        ctx.quadraticCurveTo(bxr, top - roofH * 1.7, bxr, top - roofH * 1.3);
+        ctx.stroke();
+      }
+      for (var k = 0; k < wins; k++) {
+        var wx = bx + (k + 0.5) * (w / wins) - 0.028;
+        var wh = h * 0.46, wy = top + h * 0.24;
+        ctx.fillStyle = 'rgba(255,214,140,' + (0.68 + 0.28 * Math.abs(Math.sin(t * 1.2 + k))) + ')';
+        ctx.fillRect(wx, wy, 0.056, wh);
+        ctx.strokeStyle = 'rgba(109,18,16,.9)'; ctx.lineWidth = 0.005;
+        ctx.strokeRect(wx, wy, 0.056, wh);
+        ctx.beginPath(); ctx.moveTo(wx + 0.028, wy); ctx.lineTo(wx + 0.028, wy + wh); ctx.stroke();
+      }
+    }
+    cabin(-0.34, 0.26, 0.135, 0.040, 3);
+    cabin(0.02, 0.30, 0.190, 0.048, 4);
+
+    // 旗
+    ctx.strokeStyle = '#6d1210'; ctx.lineWidth = 0.011;
+    ctx.beginPath(); ctx.moveTo(-0.43, -0.192); ctx.lineTo(-0.43, -0.360); ctx.stroke();
+    var fw = 0.115 + Math.sin(t * 2.4) * 0.012;
+    ctx.fillStyle = '#c81f1a';
+    ctx.beginPath();
+    ctx.moveTo(-0.43, -0.356);
+    ctx.quadraticCurveTo(-0.43 + fw * 0.6, -0.344, -0.43 + fw, -0.324);
+    ctx.quadraticCurveTo(-0.43 + fw * 0.6, -0.302, -0.43, -0.290);
+    ctx.closePath(); ctx.fill();
+
+    // 锚绳
+    ctx.strokeStyle = 'rgba(150,110,60,.75)'; ctx.lineWidth = 0.008;
+    ctx.beginPath();
+    ctx.moveTo(-0.49, -0.150);
+    ctx.quadraticCurveTo(-0.52, 0.00, -0.49, 0.105);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ---------------- 第二幕：天安门 ----------------
+  function drawGate(t) {
+    // 朝霞天空
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#2b3a63');
+    sky.addColorStop(0.35, '#7a4a63');
+    sky.addColorStop(0.60, '#d4734f');
+    sky.addColorStop(0.78, '#f0a95e');
+    sky.addColorStop(1, '#f6cf8e');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // 太阳
+    var sunY = H * 0.60 - Math.min(H * 0.06, t * 2);
+    var sunR = Math.min(W, H) * 0.11;
+    var sg = ctx.createRadialGradient(W * 0.5, sunY, sunR * 0.2, W * 0.5, sunY, sunR * 3.4);
+    sg.addColorStop(0, 'rgba(255,226,160,.95)');
+    sg.addColorStop(0.25, 'rgba(255,186,110,.55)');
+    sg.addColorStop(1, 'rgba(255,150,90,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(W * 0.5, sunY, sunR * 3.4, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#ffe6b0';
+    ctx.beginPath(); ctx.arc(W * 0.5, sunY, sunR, 0, 6.283); ctx.fill();
+
+    // 云带
+    ctx.save();
+    for (var c = 0; c < 5; c++) {
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = '#ffd9a8';
+      var cy2 = H * (0.16 + c * 0.07), ox = (t * 8 + c * 60) % (W + 300) - 150;
+      ctx.beginPath();
+      ctx.ellipse(ox, cy2, W * 0.22, H * 0.012, 0, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
+
+    // 广场地面
+    var gy = H * 0.86;
+    var gp = ctx.createLinearGradient(0, gy, 0, H);
+    gp.addColorStop(0, '#8d5a3c');
+    gp.addColorStop(1, '#4a2a1e');
+    ctx.fillStyle = gp; ctx.fillRect(0, gy, W, H - gy);
+
+    // 城楼
+    var s = Math.min(W * 0.86, H * 0.46);
+    drawTiananmen(W * 0.5, H * 0.855, s, t);
+
+    // 人群（细小的暗色剪影，不喧宾）
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = '#3a1f16';
+    for (var i = 0; i < 60; i++) {
+      var px = (i * 37 % 100) / 100 * W;
+      var py = gy + 12 + Math.sin(t * 2 + i) * 2;
+      var hh = 7 + (i % 3) * 2;
+      ctx.beginPath(); ctx.arc(px, py - hh, 2.4, 0, 6.283); ctx.fill();
+      ctx.fillRect(px - 2.6, py - hh + 2, 5.2, hh);
+    }
+    ctx.restore();
+  }
+
+  function drawTiananmen(cx, baseY, s, t) {
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(s, s);
+
+    // 城台
+    var wallG = ctx.createLinearGradient(0, -0.52, 0, 0);
+    wallG.addColorStop(0, '#c0302a');
+    wallG.addColorStop(1, '#8d1a15');
+    ctx.fillStyle = wallG;
+    ctx.fillRect(-0.50, -0.50, 1.00, 0.50);
+
+    // 城台砖缝
+    ctx.strokeStyle = 'rgba(90,14,12,.35)'; ctx.lineWidth = 0.004;
+    for (var r = 1; r < 6; r++) {
+      ctx.beginPath();
+      ctx.moveTo(-0.50, -0.50 + r * 0.083);
+      ctx.lineTo(0.50, -0.50 + r * 0.083);
+      ctx.stroke();
+    }
+
+    // 五个券门
+    for (var i = -2; i <= 2; i++) {
+      var isC = i === 0;
+      var w = isC ? 0.105 : 0.070;
+      var h = isC ? 0.235 : 0.180;
+      var ax = i * 0.175;
+      ctx.fillStyle = '#3a0d0b';
+      ctx.beginPath();
+      ctx.moveTo(ax - w, 0);
+      ctx.lineTo(ax - w, -h + w * 0.9);
+      ctx.arc(ax, -h + w * 0.9, w, Math.PI, 0);
+      ctx.lineTo(ax + w, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,214,140,.55)'; ctx.lineWidth = 0.006; ctx.stroke();
+    }
+
+    // 城台顶的汉白玉栏杆
+    ctx.fillStyle = '#efe6d6';
+    ctx.fillRect(-0.51, -0.545, 1.02, 0.030);
+    ctx.fillStyle = 'rgba(240,232,218,.75)';
+    for (var b = -0.49; b <= 0.49; b += 0.035) {
+      ctx.fillRect(b, -0.575, 0.014, 0.030);
+    }
+
+    // 下层重檐
+    ctx.fillStyle = '#b3241d';
+    ctx.beginPath();
+    ctx.moveTo(-0.44, -0.575); ctx.lineTo(0.44, -0.575);
+    ctx.lineTo(0.40, -0.640); ctx.lineTo(-0.40, -0.640);
+    ctx.closePath(); ctx.fill();
+    // 檐
+    var eave1 = ctx.createLinearGradient(0, -0.66, 0, -0.60);
+    eave1.addColorStop(0, '#e8be6e'); eave1.addColorStop(1, '#b8892f');
+    ctx.fillStyle = eave1;
+    ctx.beginPath();
+    ctx.moveTo(-0.50, -0.640); ctx.quadraticCurveTo(0, -0.672, 0.50, -0.640);
+    ctx.lineTo(0.46, -0.655); ctx.quadraticCurveTo(0, -0.686, -0.46, -0.655);
+    ctx.closePath(); ctx.fill();
+
+    // 上层楼身
+    ctx.fillStyle = '#a5201b';
+    ctx.fillRect(-0.34, -0.760, 0.68, 0.120);
+    // 上层窗（暖光）
+    for (var k = -3; k <= 3; k++) {
+      ctx.fillStyle = 'rgba(255,214,140,' + (0.55 + 0.30 * Math.abs(Math.sin(t * 1.3 + k))) + ')';
+      ctx.fillRect(k * 0.088 - 0.026, -0.735, 0.052, 0.062);
+      ctx.strokeStyle = 'rgba(109,18,16,.7)'; ctx.lineWidth = 0.004;
+      ctx.strokeRect(k * 0.088 - 0.026, -0.735, 0.052, 0.062);
+    }
+    // 上层重檐
+    ctx.fillStyle = '#7d1512';
+    ctx.beginPath();
+    ctx.moveTo(-0.40, -0.760); ctx.lineTo(0.40, -0.760);
+    ctx.lineTo(0.30, -0.840); ctx.lineTo(-0.30, -0.840);
+    ctx.closePath(); ctx.fill();
+    var eave2 = ctx.createLinearGradient(0, -0.860, 0, -0.800);
+    eave2.addColorStop(0, '#f0cd86'); eave2.addColorStop(1, '#b8892f');
+    ctx.fillStyle = eave2;
+    ctx.beginPath();
+    ctx.moveTo(-0.44, -0.760); ctx.quadraticCurveTo(0, -0.790, 0.44, -0.760);
+    ctx.lineTo(0.38, -0.775); ctx.quadraticCurveTo(0, -0.804, -0.38, -0.775);
+    ctx.closePath(); ctx.fill();
+
+    // 正脊
+    ctx.fillStyle = '#e8be6e';
+    ctx.fillRect(-0.31, -0.852, 0.62, 0.012);
+
+    // 国徽位置（一处亮金）
+    ctx.fillStyle = 'rgba(255,226,160,.9)';
+    ctx.beginPath(); ctx.arc(0, -0.700, 0.020, 0, 6.283); ctx.fill();
+
+    // 华表（左右）
+    function huabiao(hx) {
+      ctx.fillStyle = '#efe6d6';
+      ctx.fillRect(hx - 0.009, -0.640, 0.018, 0.640);
+      ctx.beginPath(); ctx.arc(hx, -0.652, 0.026, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(240,232,218,.85)';
+      ctx.fillRect(hx - 0.030, -0.470, 0.060, 0.014);
+      ctx.fillRect(hx - 0.026, -0.300, 0.052, 0.012);
+    }
+    huabiao(-0.60); huabiao(0.60);
+
+    // 旗杆 + 红旗（飘）
+    ctx.strokeStyle = '#efe6d6'; ctx.lineWidth = 0.008;
+    ctx.beginPath(); ctx.moveTo(0, -0.852); ctx.lineTo(0, -1.02); ctx.stroke();
+    var fw = 0.16 + Math.sin(t * 2.0) * 0.012;
+    var fg = ctx.createLinearGradient(0, -1.02, 0, -0.90);
+    fg.addColorStop(0, '#e63b2e'); fg.addColorStop(1, '#b3241d');
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(0, -1.015);
+    ctx.bezierCurveTo(fw * 0.4, -1.03, fw * 0.7, -1.00, fw, -1.005);
+    ctx.bezierCurveTo(fw * 0.7, -0.965, fw * 0.4, -0.945, 0, -0.930);
+    ctx.closePath(); ctx.fill();
+
+    ctx.restore();
+  }
+
+  // ---------------- 第三幕：春潮 ----------------
+  function drawSpring(t) {
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#0e2a2a');
+    sky.addColorStop(0.5, '#1d4a44');
+    sky.addColorStop(1, '#e6c98a');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // 远处的太阳
+    var sx = W * 0.72, sy = H * 0.56;
+    var sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, Math.min(W, H) * 0.42);
+    sg.addColorStop(0, 'rgba(255,230,170,.85)');
+    sg.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, Math.min(W, H) * 0.42, 0, 6.283); ctx.fill();
+
+    // 城市天际线（三层）
+    function skyline(baseY, col, seed, hMax) {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, baseY);
+      for (var x = 0; x <= W; x += W / 26) {
+        var idx = Math.round(x / (W / 26));
+        var h = (Math.sin(idx * 12.9898 + seed) * 43758.5453) % 1;
+        h = Math.abs(h) * hMax + hMax * 0.25;
+        ctx.lineTo(x, baseY - h);
+        ctx.lineTo(x + W / 26, baseY - h);
+      }
+      ctx.lineTo(W, baseY); ctx.closePath(); ctx.fill();
+    }
+    skyline(H * 0.74, 'rgba(16,44,42,.85)', 3, H * 0.22);
+    skyline(H * 0.82, 'rgba(10,30,30,.95)', 7, H * 0.16);
+
+    // 塔吊
+    ctx.strokeStyle = 'rgba(255,225,170,.55)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.18, H * 0.82); ctx.lineTo(W * 0.18, H * 0.34);
+    ctx.moveTo(W * 0.10, H * 0.36); ctx.lineTo(W * 0.30, H * 0.36);
+    ctx.moveTo(W * 0.18, H * 0.34); ctx.lineTo(W * 0.28, H * 0.30);
+    ctx.stroke();
+
+    // 水/地面反光
+    var gl = ctx.createLinearGradient(0, H * 0.82, 0, H);
+    gl.addColorStop(0, 'rgba(230,201,138,.35)');
+    gl.addColorStop(1, 'rgba(120,90,50,.05)');
+    ctx.fillStyle = gl; ctx.fillRect(0, H * 0.82, W, H * 0.18);
+
+    // 窗灯
+    for (var i = 0; i < 90; i++) {
+      var wx = (i * 61 % 1000) / 1000 * W;
+      var wy = H * 0.66 + (i * 37 % 100) / 100 * H * 0.16;
+      var on = Math.abs(Math.sin(t * 0.8 + i * 1.3));
+      ctx.globalAlpha = 0.20 + on * 0.45;
+      ctx.fillStyle = '#ffd79a';
+      ctx.fillRect(wx, wy, 2.2, 2.6);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------------- 第四幕：万家灯火 ----------------
+  function drawLights(t) {
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#050a16');
+    sky.addColorStop(0.55, '#0d1a2c');
+    sky.addColorStop(1, '#2a2030');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // 星河
+    ctx.save();
+    for (var i = 0; i < 140; i++) {
+      var x = (i * 73 % 1000) / 1000 * W;
+      var y = (i * 41 % 1000) / 1000 * H * 0.55;
+      ctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(t * 1.4 + i));
+      ctx.fillStyle = i % 5 === 0 ? '#ffe9c4' : '#cfe0f0';
+      ctx.fillRect(x, y, 1.6, 1.6);
+    }
+    ctx.restore();
+
+    // 月亮
+    var mg = ctx.createRadialGradient(W * 0.80, H * 0.18, 0, W * 0.80, H * 0.18, H * 0.22);
+    mg.addColorStop(0, 'rgba(255,240,200,.55)');
+    mg.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(W * 0.80, H * 0.18, H * 0.22, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(W * 0.80, H * 0.18, H * 0.035, 0, 6.283); ctx.fill();
+
+    // 楼群
+    var baseY = H * 0.86;
+    var towers = [[0.02,0.34],[0.10,0.52],[0.18,0.40],[0.27,0.62],[0.36,0.46],[0.45,0.72],[0.55,0.50],[0.64,0.66],[0.73,0.44],[0.82,0.58],[0.91,0.38]];
+    for (var k = 0; k < towers.length; k++) {
+      var tw = towers[k][0] * W, th = towers[k][1] * H, ww = W * 0.075;
+      ctx.fillStyle = 'rgba(8,14,24,.96)';
+      ctx.fillRect(tw, baseY - th, ww, th);
+      // 窗
+      for (var wy = baseY - th + 8; wy < baseY - 6; wy += 9) {
+        for (var wx = tw + 4; wx < tw + ww - 4; wx += 8) {
+          var on = Math.abs(Math.sin(t * 0.7 + wx * 0.6 + wy * 0.9));
+          if (on < 0.25) continue;
+          ctx.globalAlpha = 0.25 + on * 0.65;
+          ctx.fillStyle = on > 0.75 ? '#fff3d0' : '#ffd79a';
+          ctx.fillRect(wx, wy, 3.2, 3.6);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // 地面反光
+    var gl = ctx.createLinearGradient(0, baseY, 0, H);
+    gl.addColorStop(0, 'rgba(255,215,154,.20)');
+    gl.addColorStop(1, 'rgba(255,215,154,0)');
+    ctx.fillStyle = gl; ctx.fillRect(0, baseY, W, H - baseY);
+
+    // 礼花
+    for (var f = 0; f < 3; f++) {
+      var ph = (t * 0.32 + f * 0.33) % 1;
+      var fx = W * (0.2 + f * 0.3), fy = H * (0.24 + f * 0.06);
+      var rad = ph * Math.min(W, H) * 0.22;
+      for (var p = 0; p < 22; p++) {
+        var a = (p / 22) * 6.283;
+        ctx.globalAlpha = Math.max(0, 0.7 * (1 - ph));
+        ctx.fillStyle = f % 2 ? '#ffd79a' : '#ff9a6a';
+        ctx.fillRect(fx + Math.cos(a) * rad, fy + Math.sin(a) * rad * 0.9, 2.2, 2.2);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------------- 合成 ----------------
+  var RENDER = { boat: drawBoat, gate: drawGate, spring: drawSpring, lights: drawLights };
+
+  function renderScene(key, local, t) {
+    RENDER[key](t);
+  }
+
+  function draw() {
+    var sc = sceneAt(clock);
+    var s = sc.s, local = sc.local;
+
+    // 镜头：缓推 + 轻移
+    var camP = local / s.dur;
+    var zoom = 1.0 + 0.05 * ease(Math.min(1, camP * 1.2));
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-W / 2 + Math.sin(camP * 1.2) * W * 0.012, -H / 2 + Math.cos(camP * 0.9) * H * 0.008);
+    renderScene(s.key, local, clock);
+    ctx.restore();
+
+    // 转场：上一幕淡出
+    if (local < 1.1 && sc.i > 0) {
+      var prev = SCENES[sc.i - 1];
+      ctx.save();
+      ctx.globalAlpha = 1 - local / 1.1;
+      ctx.translate(W / 2, H / 2); ctx.scale(1.05, 1.05); ctx.translate(-W / 2, -H / 2);
+      renderScene(prev.key, prev.dur, clock);
+      ctx.restore();
+    }
+
+    // 片头/片尾压暗
+    if (clock < 1.0) {
+      ctx.fillStyle = 'rgba(0,0,0,' + (1 - clock) * 0.85 + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (clock > TOTAL - 1.4) {
+      ctx.fillStyle = 'rgba(0,0,0,' + Math.min(0.75, (clock - (TOTAL - 1.4)) / 1.4 * 0.75) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 字幕
+    var subEl = document.getElementById('subText');
+    var txt = '';
+    for (var i = 0; i < s.subs.length; i++) {
+      if (local >= s.subs[i][0] && local < s.subs[i][1]) { txt = s.subs[i][2]; break; }
+    }
+    if (subEl.getAttribute('data-t') !== txt) {
+      subEl.setAttribute('data-t', txt);
+      subEl.innerHTML = txt;
+      subEl.style.opacity = txt ? '1' : '0';
+    }
+
+    // 进度
+    document.getElementById('fill').style.width = (clock / TOTAL * 100) + '%';
+    var btns = document.getElementById('chaps').querySelectorAll('button[data-i]');
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].className = (+btns[b].getAttribute('data-i') === sc.i) ? 'on' : '';
+    }
+  }
+
+  function loop(now) {
+    if (!last) last = now;
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (playing) {
+      clock += dt;
+      if (clock >= TOTAL) { clock = TOTAL; playing = false; document.getElementById('play').textContent = '重播'; }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------------- 控制 ----------------
+  function seekTo(index) {
+    var acc = 0;
+    for (var i = 0; i < index; i++) acc += SCENES[i].dur;
+    clock = acc + 0.05;
+    playing = true;
+    document.getElementById('play').textContent = '暂停';
+  }
+  document.getElementById('chaps').addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.hasAttribute && t.hasAttribute('data-i')) seekTo(+t.getAttribute('data-i'));
+  });
+  document.getElementById('play').addEventListener('click', function () {
+    if (clock >= TOTAL) { clock = 0; playing = true; this.textContent = '暂停'; return; }
+    playing = !playing;
+    this.textContent = playing ? '暂停' : '继续';
+  });
+  document.getElementById('track').addEventListener('click', function (e) {
+    var r = this.getBoundingClientRect();
+    clock = Math.max(0, Math.min(TOTAL, (e.clientX - r.left) / r.width * TOTAL));
+  });
+
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -162,307 +696,8 @@
   }
   window.addEventListener('resize', resize);
 
-  // ---------- 船 ----------
-  var glow = 0;
-  function drawBoat(x, y, s, t, alpha) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(s, s);
-    ctx.globalAlpha = alpha;
-
-    // 船体：尖首、方尾、舷弧上翘
-    var hull = new Path2D();
-    hull.moveTo(-0.66, -0.105);                   // 艏柱顶
-    hull.quadraticCurveTo(-0.62, -0.02, -0.56, 0.030);
-    hull.quadraticCurveTo(-0.10, 0.105, 0.46, 0.072);
-    hull.quadraticCurveTo(0.58, 0.062, 0.585, 0.010);
-    hull.lineTo(0.585, -0.055);                   // 方尾
-    hull.lineTo(-0.58, -0.098);
-    hull.closePath();
-    var g1 = ctx.createLinearGradient(0, -0.08, 0, 0.14);
-    g1.addColorStop(0, '#cf3a30');
-    g1.addColorStop(0.42, '#a5201b');
-    g1.addColorStop(1, '#6d1210');
-    ctx.fillStyle = g1;
-    ctx.fill(hull);
-
-    // 舷侧金线（两道，做出木船板缝）
-    ctx.strokeStyle = 'rgba(217,164,65,.95)';
-    ctx.lineWidth = 0.009;
-    ctx.beginPath();
-    ctx.moveTo(-0.62, -0.052);
-    ctx.quadraticCurveTo(-0.02, 0.055, 0.585, -0.006);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(217,164,65,.45)';
-    ctx.lineWidth = 0.005;
-    ctx.beginPath();
-    ctx.moveTo(-0.56, 0.012);
-    ctx.quadraticCurveTo(0.00, 0.095, 0.555, 0.046);
-    ctx.stroke();
-
-    // 甲板（略低于舷缘）
-    ctx.fillStyle = '#7a1613';
-    ctx.beginPath();
-    ctx.moveTo(-0.58, -0.075);
-    ctx.lineTo(0.575, -0.045);
-    ctx.lineTo(0.565, -0.082);
-    ctx.lineTo(-0.555, -0.110);
-    ctx.closePath();
-    ctx.fill();
-
-    // 两段船舱：前低后高，弧形舱顶 + 木格窗
-    function cabin(cx, w, h, roofH, winN) {
-      var bx = cx - w / 2, by = -0.110, top = by - h;
-      ctx.fillStyle = '#b02a22';
-      ctx.fillRect(bx, top, w, h);
-      ctx.strokeStyle = '#6d1210'; ctx.lineWidth = 0.006;
-      ctx.strokeRect(bx, top, w, h);
-
-      // 乌篷：三段弧拼成的拱顶
-      var ex = bx - 0.018, ew = w + 0.036;
-      var ry = top - roofH * 2.6;
-      ctx.beginPath();
-      ctx.moveTo(ex, top);
-      ctx.bezierCurveTo(ex + ew * 0.12, ry, ex + ew * 0.88, ry, ex + ew, top);
-      ctx.closePath();
-      ctx.fillStyle = '#7d1512';
-      ctx.fill();
-      ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 0.008;
-      ctx.stroke();
-      // 篷骨
-      ctx.strokeStyle = 'rgba(217,164,65,.45)'; ctx.lineWidth = 0.005;
-      for (var b = 1; b <= 3; b++) {
-        var bxr = ex + ew * (b / 4);
-        ctx.beginPath();
-        ctx.moveTo(bxr, top);
-        ctx.quadraticCurveTo(bxr, top - roofH * 1.5, bxr, top - roofH * 1.15);
-        ctx.stroke();
-      }
-      // 檐口金边
-      ctx.strokeStyle = 'rgba(232,190,110,.85)'; ctx.lineWidth = 0.007;
-      ctx.beginPath();
-      ctx.moveTo(ex - 0.008, top); ctx.lineTo(ex + ew + 0.008, top);
-      ctx.stroke();
-
-      // 窗（暖光）
-      var wn = winN || 3;
-      for (var i = 0; i < wn; i++) {
-        var wx = bx + (i + 0.5) * (w / wn) - 0.020;
-        var wh = h * 0.40, wy = top + h * 0.26;
-        ctx.fillStyle = 'rgba(255,214,140,' + (0.62 + 0.30 * Math.abs(Math.sin(t * 1.1 + i))) + ')';
-        ctx.fillRect(wx, wy, 0.040, wh);
-        ctx.strokeStyle = 'rgba(109,18,16,.85)'; ctx.lineWidth = 0.004;
-        ctx.strokeRect(wx, wy, 0.040, wh);
-        ctx.beginPath();
-        ctx.moveTo(wx + 0.020, wy); ctx.lineTo(wx + 0.020, wy + wh);
-        ctx.stroke();
-      }
-      // 舷窗下沿金饰
-      ctx.strokeStyle = 'rgba(217,164,65,.75)'; ctx.lineWidth = 0.005;
-      ctx.beginPath();
-      ctx.moveTo(bx, top + h * 0.80); ctx.lineTo(bx + w, top + h * 0.80);
-      ctx.stroke();
-    }
-    cabin(-0.30, 0.30, 0.105, 0.048, 3);
-    cabin(0.16, 0.34, 0.150, 0.058, 4);
-
-    // 船首小旗杆 + 红旗
-    ctx.strokeStyle = '#6d1210'; ctx.lineWidth = 0.009;
-    ctx.beginPath(); ctx.moveTo(-0.50, -0.108); ctx.lineTo(-0.50, -0.235); ctx.stroke();
-    var fw = 0.085 + Math.sin(t * 2.2) * 0.010;
-    ctx.fillStyle = '#c81f1a';
-    ctx.beginPath();
-    ctx.moveTo(-0.50, -0.230);
-    ctx.quadraticCurveTo(-0.50 + fw * 0.55, -0.222, -0.50 + fw, -0.208);
-    ctx.quadraticCurveTo(-0.50 + fw * 0.55, -0.192, -0.50, -0.184);
-    ctx.closePath(); ctx.fill();
-
-    // 船头锚绳（垂到水面）
-    ctx.strokeStyle = 'rgba(120,80,40,.75)'; ctx.lineWidth = 0.006;
-    ctx.beginPath();
-    ctx.moveTo(-0.60, -0.075);
-    ctx.quadraticCurveTo(-0.62, 0.02, -0.60, 0.075);
-    ctx.stroke();
-
-    ctx.restore();
-  }
-
-  // ---------- 水面与倒影 ----------
-  function drawWater(x, y, s, t) {
-    var wl = y + s * 0.085;              // 水线
-    var gh = ctx.createLinearGradient(0, wl, 0, H);
-    gh.addColorStop(0, 'rgba(155,28,28,.10)');
-    gh.addColorStop(0.5, 'rgba(184,137,47,.06)');
-    gh.addColorStop(1, 'rgba(246,236,217,0)');
-    ctx.fillStyle = gh;
-    ctx.fillRect(0, wl, W, H - wl);
-
-    // 倒影：垂直翻转 + 限高 + 渐隐
-    var clipH = s * 0.17;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, wl, W, clipH);
-    ctx.clip();
-    ctx.globalAlpha = 0.14;
-    ctx.translate(0, wl * 2);
-    ctx.scale(1, -1);
-    drawBoat(x, y, s, t + 1.7, 1);
-    ctx.restore();
-    // 渐隐遮罩
-    var fade = ctx.createLinearGradient(0, wl, 0, wl + clipH);
-    fade.addColorStop(0, 'rgba(246,236,217,0)');
-    fade.addColorStop(1, 'rgba(246,236,217,1)');
-    ctx.fillStyle = fade;
-    ctx.fillRect(0, wl, W, clipH);
-
-    // 水面横纹
-    ctx.save();
-    ctx.globalAlpha = 0.30;
-    ctx.strokeStyle = 'rgba(184,137,47,.55)';
-    ctx.lineWidth = 1;
-    for (var i = 0; i < 16; i++) {
-      var yy = wl + i * (s * 0.010);
-      var amp = 1.6 + i * 0.25;
-      ctx.beginPath();
-      for (var px = 0; px <= W; px += 14) {
-        var off = Math.sin(px * 0.012 + t * 1.4 + i * 0.6) * amp;
-        if (px === 0) ctx.moveTo(px, yy + off); else ctx.lineTo(px, yy + off);
-      }
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // ---------- 红绸 ----------
-  function drawRibbon(x, y, s, t) {
-    var x0 = x + s * 0.56, y0 = y - s * 0.03;
-    var x1 = W * 0.99, y1 = H * 0.10;
-    ctx.save();
-    ctx.globalAlpha = 0.85;
-    for (var k = 0; k < 3; k++) {
-      var w = 0.020 - k * 0.006;
-      ctx.beginPath();
-      ctx.moveTo(x0, y0 + k * 6);
-      ctx.bezierCurveTo(
-        x0 + (x1 - x0) * 0.30, y0 + s * 0.10 - k * 8 + Math.sin(t * 1.1 + k) * 6,
-        x0 + (x1 - x0) * 0.72, y1 + s * 0.16 + Math.cos(t * 1.3 + k) * 8,
-        x1, y1 + k * 7
-      );
-      ctx.lineWidth = Math.max(6, s * w);
-      var g = ctx.createLinearGradient(x0, y0, x1, y1);
-      g.addColorStop(0, 'rgba(200,31,26,.95)');
-      g.addColorStop(0.55, 'rgba(178,26,22,.80)');
-      g.addColorStop(1, 'rgba(200,31,26,.28)');
-      ctx.strokeStyle = g;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-      // 金色高光
-      ctx.lineWidth = Math.max(1, s * 0.006);
-      ctx.strokeStyle = 'rgba(232,190,110,.55)';
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // ---------- 祥云 ----------
-  function cloud(cx, cy, r, dir, a) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(dir, 1);
-    ctx.globalAlpha = a;
-    ctx.strokeStyle = '#b8892f';
-    ctx.lineWidth = Math.max(1, r * 0.045);
-    ctx.beginPath();
-    ctx.arc(0, 0, r, Math.PI * 0.15, Math.PI * 1.55);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(-r * 0.55, r * 0.30, r * 0.42, Math.PI * 0.9, Math.PI * 2.1);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-r * 1.1, r * 0.55);
-    ctx.quadraticCurveTo(-r * 0.2, r * 0.95, r * 0.9, r * 0.55);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // ---------- 金粉 ----------
-  var motes = [];
-  for (var i = 0; i < 46; i++) {
-    motes.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, sp: 0.006 + Math.random() * 0.014, ph: Math.random() * 6.283 });
-  }
-
-  function drawMotes(t) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < motes.length; i++) {
-      var m = motes[i];
-      m.y -= m.sp * 0.01;
-      if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
-      var px = m.x * W + Math.sin(t * 0.8 + m.ph) * 8;
-      var py = m.y * H;
-      ctx.globalAlpha = 0.18 + 0.16 * Math.abs(Math.sin(t * 1.6 + m.ph));
-      ctx.fillStyle = '#d9a441';
-      ctx.beginPath(); ctx.arc(px, py, m.r, 0, 6.283); ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function frame(now) {
-    var t = (now - t0) / 1000;
-    if (glow > 0) glow = Math.max(0, glow - 0.012);
-
-    ctx.clearRect(0, 0, W, H);
-
-    // 背景：宣纸暖色
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#fbf4e6');
-    bg.addColorStop(0.55, '#f6ecd9');
-    bg.addColorStop(1, '#eeddc2');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    // 中心光晕
-    var cy = H * (H > 700 ? 0.36 : 0.34);
-    var cx = W * 0.5;
-    var rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.55);
-    rg.addColorStop(0, 'rgba(232,190,110,' + (0.16 + glow * 0.16) + ')');
-    rg.addColorStop(1, 'rgba(232,190,110,0)');
-    ctx.fillStyle = rg;
-    ctx.fillRect(0, 0, W, H);
-
-    // 日轮
-    var sunR = Math.min(W, H) * 0.26;
-    var sun = ctx.createRadialGradient(cx, cy - sunR * 0.25, sunR * 0.10, cx, cy - sunR * 0.25, sunR);
-    sun.addColorStop(0, 'rgba(226,178,92,.30)');
-    sun.addColorStop(0.55, 'rgba(226,178,92,.12)');
-    sun.addColorStop(1, 'rgba(226,178,92,0)');
-    ctx.fillStyle = sun;
-    ctx.beginPath(); ctx.arc(cx, cy - sunR * 0.25, sunR, 0, 6.283); ctx.fill();
-
-    // 祥云
-    cloud(W * 0.13, H * 0.30, Math.min(W, H) * 0.085, 1, 0.20);
-    cloud(W * 0.10, H * 0.46, Math.min(W, H) * 0.060, 1, 0.14);
-    cloud(W * 0.88, H * 0.26, Math.min(W, H) * 0.075, -1, 0.18);
-    cloud(W * 0.91, H * 0.44, Math.min(W, H) * 0.052, -1, 0.12);
-
-    // 红绸
-    drawRibbon(cx, cy, Math.min(W * 0.80, H * 0.40), t);
-
-    // 船（大）
-    var s = Math.min(W * 0.80, H * 0.40);
-    var bob = Math.sin(t * 1.1) * s * 0.006;
-    drawBoat(cx, cy + bob, s, t, 1);
-
-    // 水面与倒影
-    drawWater(cx, cy + bob, s, t);
-
-    drawMotes(t);
-
-    requestAnimationFrame(frame);
-  }
-
   resize();
-  requestAnimationFrame(frame);
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
